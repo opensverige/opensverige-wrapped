@@ -17,3 +17,34 @@ body { --pine: #151515; --rust: #b72c07; --acid: #ffd60a; background: #fbfaf7; c
   .home .feature { grid-template-columns: 1fr; }
   .home .feature-stage { border-inline-start: 0; border-top: 2px solid #151515; }
 }
+
+.poster {
+  --poster-yellow: #f4dc49;
+  width: min(72rem, calc(100% - 2rem));
+  margin: clamp(1rem, 4vw, 3rem) auto;
+  background: var(--poster-yellow);
+  border-radius: .85rem;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+}
+.poster .site-header { position: relative; z-index: 1; background: transparent; border: 0; }
+.poster .shell { width: 100%; padding-inline: 2.7%; }
+.poster .site-nav { min-height: 5rem; flex-wrap: wrap; }
+.poster .site-brand { width: 100%; justify-content: space-between; font-size: 1.12rem; text-transform: lowercase; }
+.poster .site-brand span { border: 0; text-transform: uppercase; font: .75rem/1.4 var(--mono); }
+.poster .site-links:empty { display: none; }
+.poster .site-links:not(:has(a)) { display: none; }
+.poster .home { padding-block: clamp(2rem,5.6cqw,4rem) clamp(2rem,6cqw,4.4rem); }
+.poster-hand { position: absolute; z-index: -1; pointer-events: none; right: -5%; bottom: 0; width: 58%; height: 86%; object-fit: contain; object-position: bottom right; opacity: .78; mask-image: linear-gradient(to right,transparent,#000 65%); }
+.poster-copy p { margin: 0 0 .85em; font-size: clamp(.85rem,2.55cqw,1.8rem); letter-spacing: .2em; text-transform: uppercase; }
+.poster-copy h1 { margin: 0; font: 750 clamp(2rem,9.9cqw,7.1rem)/1.05 "Segoe UI",sans-serif; letter-spacing: -.065em; color: #151515; }
+.poster-copy em { display: block; color: #983d1a; font: italic 1.08em/1.1 Georgia,serif; letter-spacing: -.055em; }
+.poster .primary-action { margin-top: clamp(2rem,6.5cqw,4.7rem); background: #151515; color: var(--poster-yellow); border-radius: 99px; gap: .35em; }
+.poster .primary-action:hover { background: #392019; }
+@media (max-width: 540px) {
+  .poster .shell { padding-inline: 1rem; }
+  .poster .home { padding-bottom: 2.5rem; }
+  .poster-hand { width: 70%; opacity: .58; }
+}

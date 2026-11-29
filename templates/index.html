@@ -7,6 +7,8 @@
 <style>{% include "verkstad.css" %}</style>
 {% endif %}
 </head><body>
+{% set poster = not problem and result is undefined and not saved_films %}
+{% if poster %}<div class="poster">{% endif %}
 {% include "site-header.html" %}
 <main id="innehall" class="home shell">
 {% if problem %}
@@ -59,17 +61,13 @@
   </section>
   <a class="secondary-action" href="/filmer">Alla mina filmer ({{ saved_films|length }})</a>
 {% else %}
-  <section class="feature">
-    <div class="feature-copy">
-      <p class="feature-kicker">Discord / Årsfilm 2026</p>
-      <h1>Ditt år i<em>OpenSverige.</em></h1>
-      <p class="feature-intro">Dina byggen, samtal och sidospår från Discord blir en egen film. Du får läsa manuset först.</p>
-      <div class="feature-actions">
-        {% if member %}<a class="primary-action" href="{{ '/filmer#valj-dataversion' if has_snapshots else '/mitt-ar' }}">{{ 'Skapa min film' if has_snapshots else 'Skapa mitt Wrapped' }} <span aria-hidden="true">→</span></a>
-        {% else %}<a class="primary-action" href="/login">Logga in med Discord <span aria-hidden="true">→</span></a>{% endif %}
-      </div>
+  <section class="poster-story" aria-labelledby="poster-title">
+    <img class="poster-hand" src="{{ url_for('static',filename='wrapped-hand.png') }}" width="1024" height="1024" alt="">
+    <div class="poster-copy">
+      <p>Ditt år. Din berättelse.</p>
+      <h1 id="poster-title">Du skrev historien.<em>Vi gjorde filmen.</em></h1>
+      <a class="primary-action" href="{{ ('/filmer#valj-dataversion' if has_snapshots else '/mitt-ar') if member else '/login' }}">Avslöja mitt 2026 <span aria-hidden="true">→</span></a>
     </div>
-    <div class="feature-stage art-stage"><img src="{{ url_for('static',filename='wrapped-hand.png') }}" width="1024" height="1024" alt=""></div>
   </section>
 {% endif %}
-</main></body></html>
+</main>{% if poster %}</div>{% endif %}</body></html>
