@@ -22,14 +22,19 @@
 .production-monitor{background:#151515;color:#fbfaf7;padding:clamp(1rem,3vw,1.6rem);border-radius:14px}
 .production-monitor small{color:#f4dc49}.production-monitor strong{display:block;font-size:clamp(1.6rem,4vw,3rem);margin:.45rem 0}
 .production-monitor p{margin:.8rem 0 0}.production-monitor progress{background:#444;accent-color:#f4dc49}.production-monitor progress::-webkit-progress-value{background:#f4dc49}
-.production-stages{padding:0;list-style:none;margin:1rem 0 0}.production-stages li{display:flex;align-items:center;gap:.75rem;padding:.5rem 0}.production-stages li:before{content:'○'}.production-stages li[data-active]:before{content:'◉'}.production-stages li[data-done]:before{content:'✓'}.production-stages small{margin-left:auto}
+.production-stages{padding:0;list-style:none;margin:1rem 0 0}.production-stages li{display:grid;grid-template-columns:1rem minmax(0,1fr) 4.5rem;align-items:center;column-gap:.5rem;min-height:2.8rem;padding:.35rem 0}.production-stages li:before{content:'○'}.production-stages li[data-active]:before{content:'◉'}.production-stages li[data-done]:before{content:'✓'}.production-stages small{position:relative;text-align:center;font-variant-numeric:tabular-nums}
+.production-stages li[data-active] small{background:#24201b;color:#fff}
+.production-stages li[data-active]:not(:nth-child(4)) small::after{content:"";position:absolute;top:calc(100% + 2px);left:calc(50% - 4px);width:8px;height:8px;box-sizing:border-box;border:1.5px solid #b49e55;border-top-color:#382611;border-radius:50%;animation:stage-spin .85s linear infinite}
+.sync-sheet:has(button[id^="retry-"]:not([hidden])) .production-stages li[data-active] small::after{display:none}
+@keyframes stage-spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.production-stages li[data-active] small::after{animation:none}}
 
 .sync-sheet{border:0;background:transparent;border-radius:0}
 /* Anchor the illustration to the panel itself as its content changes height. */
 .sync-hero{
-  overflow:hidden;border-radius:14px;
+  padding-inline:clamp(.25rem,1.3vw,1rem);overflow:hidden;border-radius:14px;
   background-color:#f4df60;
-  background-image:linear-gradient(90deg,#f4df60 49%,#f4df60bd 64%,transparent 86%),url("/static/wrapped-hand.png");
+  background-image:linear-gradient(90deg,#f4df60 55%,#f4df60eb 74%,transparent 91%),url("/static/wrapped-hand.png");
   background-repeat:no-repeat;
   background-position:center,right -3rem top -.65rem;
   background-size:100% 100%,clamp(18rem,64vw,34rem) auto;
@@ -118,7 +123,7 @@ function productionStage(index, count, total, label) {
   items.forEach((item,i)=>{
     item.toggleAttribute('data-active',i===index);
     item.toggleAttribute('data-done',i<index);
-    item.lastElementChild.textContent=i<index?'Klar':i===index?'Pågår':'Väntar';
+    item.lastElementChild.textContent=i<index?'Klar':i===index?(index===3?'Din tur':'Pågår'):'Väntar';
   });
   document.querySelector('#stage-name').textContent=items[index]?.firstElementChild.textContent || 'Premiär';
   document.querySelector('#sync-count').textContent=label;
