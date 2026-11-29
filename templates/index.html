@@ -4,7 +4,7 @@
 <title>OpenSverige Wrapped 2026</title>
 <link rel="stylesheet" href="{{ url_for('static',filename='site.css') }}">
 {% if not problem and result is undefined %}
-<link rel="stylesheet" href="{{ url_for('static',filename='verkstad.css') }}">
+<style>{% include "verkstad.css" %}</style>
 {% endif %}
 </head><body>
 {% include "site-header.html" %}
