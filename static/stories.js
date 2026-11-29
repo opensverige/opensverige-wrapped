@@ -40,17 +40,13 @@ async function loadRuns() {
     runsList.append(details);
   }
 }
-let generationId;
-let analysedCount=0;
-let analysisAfter='0', analysing=false;
-async function generateStories(stats, resume=false) {
+let generationId=savedAnalysis?.id;
+let analysedCount=savedAnalysis?.count ?? 0;
+let analysisAfter=savedAnalysis?.after ?? '0', analysing=false;
+async function generateStories(stats) {
   if (analysing) return;
   currentYearStats=stats;
-  if (!resume) {
-    generationId=crypto.randomUUID();
-    analysisAfter='0';
-    analysedCount=0;
-  }
+  generationId ??= crypto.randomUUID();
   analysing=true;
   button.disabled=true;
   const retry=document.querySelector('#retry-story');
@@ -81,7 +77,7 @@ async function generateStories(stats, resume=false) {
     yearProgress.textContent=error.message;
     storyStatus.textContent=error.message;
     retry.hidden=false;
-    retry.onclick=()=>generateStories(currentYearStats,true);
+    retry.onclick=()=>generateStories(currentYearStats);
   } finally {analysing=false;button.disabled=false;}
 }
 if (!yearView) loadRuns().then(openLinkedVersion).catch(error=>{runsList.textContent=error.message;});

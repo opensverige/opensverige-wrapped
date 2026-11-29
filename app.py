@@ -6,6 +6,7 @@ import json
 import os
 import re
 import emoji as unicode_emoji
+from uuid import UUID, uuid4
 import secrets
 import hmac
 import hashlib
@@ -346,10 +347,37 @@ def data():
     }
     channels = readable_channels(member)
     year_view = request.path in ('/mitt-ar', '/year')
+    analysis_state = None
     with history.connect() as db:
         has_wrapped = bool(films.snapshots(db, profile['id'], channels) or films.saved(db, profile['id'], channels))
         if year_view and not request.args.get("manus"):
-            history.enqueue(db, profile['id'], list(channels))
+            uid = profile["id"]
+            key = request.args.get("korning")
+            if key:
+                try:
+                    key = str(UUID(key))
+                except ValueError:
+                    abort(400)
+            saved = None
+            if request.args.get("ny") != "1":
+                saved = db.execute("""select cache_key, result->>'after', result->>'count', result->>'done'
+                    from public.osw_generated_results where member_id=%s and kind=%s
+                    and result->'channels' @> to_jsonb(%s::text[])
+                    and result->'channels' <@ to_jsonb(%s::text[])
+                    and (%s::text is null or cache_key=%s)
+                    order by saved_at desc limit 1""",
+                    (uid, STORY, list(channels), list(channels), key, key)).fetchone()
+            if saved and saved[3] == "true":
+                return redirect("/mitt-ar?manus=" + saved[0])
+            if not key or request.args.get("ny") == "1":
+                if saved:
+                    key = saved[0]
+                else:
+                    key = str(uuid4())
+                    history.enqueue(db, uid, list(channels))
+                return redirect("/mitt-ar?korning=" + key)
+            analysis_state = dict(id=key, after=saved[1] if saved else "0",
+                                  count=int(saved[2]) if saved else 0)
     _, catalog, _ = channel_catalog()
     voice_ids = {channel["id"] for channel in catalog if channel["type"] in (2, 13)}
     content_access = None
@@ -362,7 +390,7 @@ def data():
         content_access = bool(flags & ((1 << 18) | (1 << 19)))
     except (requests.RequestException, KeyError, ValueError):
         pass
-    return render_template("data.html", member=member, has_wrapped=has_wrapped, year_view=year_view, content_access=content_access, rows=rows, channels=channels, voice_ids=voice_ids, csrf=form_token(),
+    return render_template("data.html", analysis_state=analysis_state, member=member, has_wrapped=has_wrapped, year_view=year_view, content_access=content_access, rows=rows, channels=channels, voice_ids=voice_ids, csrf=form_token(),
                            prompts=[("Nominering", RULES), ("Redigering", EDITOR), ("Manusgranskning", SCRIPT_REVIEW), ("Faktagranskning", FACT_CHECK)])
 
 

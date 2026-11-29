@@ -33,7 +33,7 @@
 <td>{{ snap.posts }}</td><td>{{ snap.days if snap.days is not none else '–' }}</td><td>{{ snap.stories }}</td>
 <td>{% for film in by_run.get(snap.id, []) %}<a href="#film-{{ film.key|replace('/','-') }}">{{ film.format_label }}{% if loop.length > 1 %} · {{ film.date.strftime('%d/%m %H.%M') }}{% endif %}</a><br>{% else %}Ingen sparad MP4{% endfor %}</td>
 </tr>{% endfor %}</tbody></table>
-</div><p><a class="secondary-action" href="/mitt-ar">Hämta en ny dataversion</a></p>
+</div><p><a class="secondary-action" href="/mitt-ar?ny=1">Hämta en ny dataversion</a></p>
 {% else %}
 <p>Hämta din aktivitet från Discord för att skapa ditt första filmunderlag.</p>
 <a class="primary-action" href="/mitt-ar">Skapa min första dataversion <span aria-hidden="true">→</span></a>

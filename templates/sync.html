@@ -101,7 +101,7 @@
 <strong id="sync-count">Läser kanaler …</strong>
 <progress id="sync-bar" aria-label="Produktionssteg"></progress>
 <p id="year-progress" role="status">Utforskar din Discord-historik …</p></div>
-<ol class="production-stages">{% for label in ['Samlar in ditt år','Läser din historia','Väljer höjdpunkter och skriver manus','Du granskar manuset','Skapar och sparar filmen'] %}
+<ol class="production-stages">{% for label in ['Samlar in ditt år','Analyserar dina inlägg','Väljer höjdpunkter och skriver manus','Du granskar manuset','Skapar och sparar filmen'] %}
 <li {% if loop.first %}data-active{% endif %}><span>{{ label }}</span><small>{{ 'Pågår' if loop.first else 'Väntar' }}</small></li>{% endfor %}</ol></div>
 <button id="retry-data" hidden>Försök hämta data igen</button><button id="retry-story" type="button" hidden>Fortsätt analysen →</button>
 </div>
@@ -135,7 +135,7 @@ function updateDiscoveries(done,total,data,complete) {
   bar.max=total || 1;
   bar.value=total ? done : Number(complete);
   document.querySelector('#sync-count').textContent=done+' / '+total+' kanaler';
-  document.querySelector('#sync-label').textContent=complete?'Färdigläst':'Preliminärt';
+  document.querySelector('#sync-label').textContent=complete?'Discord-synk klar':'Preliminärt';
   const wait=document.querySelector('#sync-wait');
   wait.hidden=!!data.messages;
   if (!wait.hidden) wait.textContent=complete?'Inga egna inlägg hittades i årets läsbara kanalchattar.':'Dina första upptäckter dyker upp här när vi hittar dem.';

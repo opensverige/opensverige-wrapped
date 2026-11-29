@@ -123,6 +123,7 @@ function startYearWhenReady() {
 }
 if(retryData) retryData.onclick=()=>document.querySelector(historyStats?'#voice':'#load').click();
 let scanComplete = false;
+const savedAnalysis = {{ analysis_state|tojson }};
 const yearView = {{ year_view|tojson }};
 button.onclick = async () => {
   historyStats=null;
