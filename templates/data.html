@@ -23,7 +23,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px so
 <dl><dt>Tid i röstkanaler</dt><dd id="voice-total"></dd>
 <dt>Varav skärmdelning</dt><dd id="stream-total"></dd>
 <dt>Registrerade kanalbesök</dt><dd id="visit-total"></dd></dl>
-</div><button id="voice">Uppdatera rösttid</button> <button id="load">Hämta kanalhistoriken igen</button><p role="status" id="status"></p><p id="session-help" hidden><a href="/data">Öppna datasidan igen och fortsätt</a></p><dl id="metrics"></dl><details><summary>Egna inlägg per aktiv dag</summary><div id="daily"></div></details></section>
+</div><button id="voice">Uppdatera rösttid</button> <button id="load">Visa senaste sparade data</button><p role="status" id="status"></p><p id="session-help" hidden><a href="/data">Öppna datasidan igen och fortsätt</a></p><dl id="metrics"></dl><details><summary>Egna inlägg per aktiv dag</summary><div id="daily"></div></details></section>
 <section hidden><h2>Dina citat från året</h2><p>Hitta repliker du återkommer till. Hitta också roliga engångsrepliker med högst en kvarvarande emoji-reaktion. När du trycker skickas återkommande fraser och korta egna inlägg till OpenAI för urval.</p><button id="pick-quotes" hidden>Hitta mina citat</button><p id="phrase-status" role="status"></p><dl id="phrase-list"></dl></section>
 <section><h2>Dina inlägg att återbesöka</h2><p id="post-status">Letar i kanalhistoriken …</p><dl id="post-list"></dl></section><section><h2>Statistik per kanal</h2><div style="overflow:auto"><table><thead><tr><th>Kanal</th><th>Inlägg</th><th>Dagar</th><th>Egna svar</th><th>Reaktioner</th><th>Chattstatus</th><th>Rösttid</th><th>Skärmdelning</th><th>Röstbesök</th></tr></thead><tbody>{% for id,name in channels.items() %}<tr id="ch-{{ id }}"><th scope="row">#{{ name }}</th><td>—</td><td>—</td><td>—</td><td>—</td><td>Väntar</td>{% if id in voice_ids %}<td data-voice="time">…</td><td data-voice="stream">…</td><td data-voice="visits">…</td>{% else %}<td>—</td><td>—</td><td>—</td>{% endif %}</tr>{% endfor %}</tbody></table></div></section></main>
 <aside id="scan-toast" aria-hidden="true" hidden><strong></strong><span></span></aside>
@@ -120,13 +120,13 @@ function startYearWhenReady() {
 }
 if(retryData) retryData.onclick=()=>document.querySelector(historyStats?'#voice':'#load').click();
 let scanComplete = false;
-let historyAlreadyQueued = {{ year_view|tojson }};
+const yearView = {{ year_view|tojson }};
 button.onclick = async () => {
   historyStats=null;
   if(retryData) retryData.hidden=true;
   scanComplete=false;
   button.disabled = true;
-  showScanStatus('Läser kanalhistoriken', 'Öppnar sparade framsteg …');
+  showScanStatus('Läser sparade data', 'Hämtar statistik från databasen …');
   const daily = document.querySelector("#daily");
   daily.replaceChildren();
   metrics.replaceChildren();
@@ -328,15 +328,12 @@ button.onclick = async () => {
         pages++;
     }
     let after = '0';
-    let refresh = !historyAlreadyQueued;
-    historyAlreadyQueued = false;
     while (true) {
       const response = await fetch('/data/history',{method:'POST',
-        body:new URLSearchParams({csrf,after,refresh:refresh?'1':'0'})});
+        body:new URLSearchParams({csrf,after})});
       checkSession(response);
       if (!response.ok) throw new Error('Kunde inte läsa sparade data. Bakgrundssynken fortsätter.');
       const snapshot = await response.json();
-      refresh = false;
       for (const page of snapshot.pages) {
         applyPage(states[page.channel],page.stats);
         after = page.id;
@@ -345,13 +342,13 @@ button.onclick = async () => {
       for (const [channel,state] of Object.entries(states)) {
         const job = snapshot.jobs[channel];
         if (job?.done) finished++;
-        state.cells[5].textContent = job?.done ? (snapshot.more ? 'Läser sparad statistik' : 'Klar') : job?.retry ? 'Försöker igen' : 'Synkar';
+        state.cells[5].textContent = job?.done ? (snapshot.more ? 'Läser sparad statistik' : 'Klar') : job?.retry ? 'Försöker igen' : job ? 'Synkar' : 'Ej insamlad';
         if (job?.baseline && !state.days.size) {
           for (let i=1;i<=4;i++) state.cells[i].textContent='0';
         }
       }
       renderMetrics();
-      if (!snapshot.more && finished === channelCount) break;
+      if (!snapshot.more && (!yearView || finished === channelCount)) break;
       if (snapshot.more) showScanStatus('Läser sparad statistik', 'Hämtar dina resultat från databasen …');
       else showScanStatus('Synkar i bakgrunden', finished+' av '+channelCount+' kanaler klara. Du kan stänga sidan.');
       if (!snapshot.more) await new Promise(resolve => setTimeout(resolve,4000));
@@ -360,7 +357,7 @@ button.onclick = async () => {
     for (const [date, count] of [...days].sort(([a],[b]) => a.localeCompare(b))) {
       daily.append(dayDetails(date, count));
     }
-    scanComplete = failed === 0;
+    scanComplete = finished === channelCount && failed === 0;
     renderMetrics();
     renderPhrases(scanComplete);
     {% if year_view %}
@@ -384,9 +381,10 @@ button.onclick = async () => {
       startYearWhenReady();
     }
     {% endif %}
-    button.textContent = scanComplete ? 'Hämta kanalhistoriken igen' : 'Fortsätt läsa kanalhistoriken';
+    button.textContent = !yearView ? 'Visa senaste sparade data' : scanComplete ? 'Hämta kanalhistoriken igen' : 'Fortsätt läsa kanalhistoriken';
     postStatus.textContent = failed ? 'Delresultat från lästa kanaler.' : highlights.size ? 'Från årets lästa kanalhistorik.' : 'Inga matchande inlägg hittades.';
-    showScanStatus(failed ? 'Inläsningen är ofullständig' : 'Kanalhistoriken är färdigläst',
+    if (!yearView) statusLine.textContent = pages ? 'Visar sparade data.' : 'Inga sparade inlägg ännu.';
+    else showScanStatus(failed ? 'Inläsningen är ofullständig' : 'Kanalhistoriken är färdigläst',
                    finished + ' av ' + channelCount + ' kanaler klara');
   } catch (error) {
     renderPhrases(false);

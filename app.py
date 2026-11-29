@@ -83,7 +83,6 @@ def home():
         member_record = api(f"/guilds/{GUILD}/members/{uid}", "Bot " + os.environ["DISCORD_BOT_TOKEN"])
         channels = readable_channels(member_record)
         with history.connect() as db:
-            history.enqueue(db,uid,list(channels))
             saved_films = films.saved(db, uid, channels)
             if not saved_films:
                 has_snapshots = bool(films.snapshots(db, uid, channels))
@@ -488,8 +487,6 @@ def history_snapshot():
     if not after.isascii() or not after.isdigit() or len(after)>18:
         abort(400)
     with history.connect() as db:
-        if request.form.get("refresh") == "1":
-            history.enqueue(db, uid, channels)
         return history.results(db,uid,channels,int(after))
 
 
