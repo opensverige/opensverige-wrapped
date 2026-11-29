@@ -315,7 +315,7 @@ button.onclick = async () => {
           link.textContent = '#' + channels[post.channel] + ' · ' + post.date;
           dd.append(link);
           if (kind === 'laugh' || kind === 'reaction') dd.append(' · ' + post.score + ' reaktioner');
-          if (post.emoji.length) dd.append(' (' + post.emoji.map(([e,n])=>e+' × '+n).join(', ') + ')');
+          if (!yearView && post.emoji.length) dd.append(' (' + post.emoji.map(([e,n])=>e+' × '+n).join(', ') + ')');
           list.append(dt,dd);
         }
         if (highlights.size) postStatus.textContent = 'Delresultat medan historiken läses.';

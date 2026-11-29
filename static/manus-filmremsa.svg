@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 144" fill="none">
+  <defs>
+    <linearGradient id="film" x2="1" y2=".5">
+      <stop stop-color="#e29b62"/><stop offset=".52" stop-color="#ad4e24"/><stop offset="1" stop-color="#c87539"/>
+    </linearGradient>
+    <path id="edge" d="M-4 143C23 91 51 132 81 77S133 19 169 23"/>
+  </defs>
+  <path d="M-4 143C23 91 51 132 81 77S133 19 169 23v40C133 59 111 62 81 117S23 131-4 183Z" fill="#edbc87" fill-opacity=".5"/>
+  <g stroke="url(#film)" stroke-width="8"><use href="#edge"/><use href="#edge" y="40"/></g>
+  <g stroke="#fff2db" stroke-width="3.5" stroke-dasharray="6 5"><use href="#edge"/><use href="#edge" y="40"/></g>
+  <path d="M32 116v40m44-70v40m43-96v40m36-47v40" stroke="#b86130" stroke-width="3"/>
+</svg>
