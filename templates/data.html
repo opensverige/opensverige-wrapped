@@ -358,7 +358,7 @@ button.onclick = async () => {
         const messages = Object.values(totals).reduce((sum,n)=>sum+n,0);
         updateDiscoveries(finished, channelCount, {
           messages, streak:activity.longestStreak, first:activity.firstDay, last:activity.lastDay,
-          month:month && month[0]+' · '+month[1], replies, rooms:Object.keys(totals).length,
+          month:month?.[0], monthCount:month?.[1], replies, rooms:Object.keys(totals).length,
           months:months.size, average:days.size && (messages/days.size).toLocaleString('sv-SE',{maximumFractionDigits:1}),
           share:messages && (replies/messages).toLocaleString('sv-SE',{style:'percent'}),
           channel: channel && '#'+channels[channel[0]],

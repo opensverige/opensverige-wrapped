@@ -56,7 +56,24 @@
 #live-channels .channel-scroll{max-height:min(48vh,23rem);overflow:auto;scrollbar-gutter:stable}
 #live-channels thead th{position:sticky;top:0;background:#fbfaf7;z-index:1;box-shadow:inset 0 -1px #dedbd4}
 .sync-card .metric-icon{float:right;width:1.4rem;height:1.4rem;margin:0 0 .25rem .4rem;color:#a23e18;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sync-card:has(.metric-icon) strong{clear:both}
+.sync-card{position:relative;min-width:0;container-type:inline-size}
+.sync-card:not([hidden]){display:flex;flex-direction:column;justify-content:center;gap:.3rem}
+.sync-card small,.sync-card strong,.sync-card span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync-card small{display:block;line-height:1.25;font-size:.69rem;letter-spacing:.025em}
+.sync-card span{font-size:.88rem;line-height:1.25}
+.sync-card span:empty{display:none}
+.sync-card:nth-child(n+4){min-height:5.7rem;padding:.72rem .85rem}
+.sync-card:nth-child(n+4) strong{font-size:clamp(1.65rem,21cqw,2.45rem);line-height:1.05;font-weight:700}
+.sync-card :is(#found-first,#found-last){font-size:clamp(1rem,17cqw,1.8rem)}
+.sync-card .metric-icon{position:absolute;right:.7rem;bottom:.75rem;width:1rem;height:1rem}
+.sync-card:has(.metric-icon) strong{padding-right:1.15rem}
+.sync-card:has(#found-first,#found-last) .metric-icon{display:none}
+.sync-card:has(#found-first,#found-last) strong{padding-right:0}
+.sync-card:first-child strong{font-size:clamp(3.6rem,23cqw,6rem);line-height:.98}
+.sync-channel strong,.sync-emoji strong{font-size:clamp(1.85rem,14cqw,3.1rem);line-height:1.08}
+
+.sync-card:has(#found-first,#found-last) .metric-icon{display:block;top:.55rem;bottom:auto;width:.85rem;height:.85rem}
+.sync-card:has(#found-first,#found-last) small{padding-right:.9rem}
 </style>
 <section class="sync-sheet">
 <div class="sync-hero"><small>◉ &nbsp; Produktion pågår / 2026</small><h1>Din historia blir <em>film.</em></h1>
@@ -73,7 +90,7 @@
 <div class="sync-found"><div class="sync-heading"><h2>Det här har vi hittat hittills</h2><small id="sync-label">Preliminärt</small></div>
 {% include "metric-icons.html" %}
 <div class="sync-grid">
-{% for key,label,caption,style in [('messages','Du hade saker att säga.','Meddelanden i kanalchattarna.',''),('channel','Din hemmaplan','','sync-channel'),('emoji','Din signatur','','sync-emoji'),('days','Du dök upp.','Aktiva dagar i OpenSverige.',''),('reactions','Du fick respons.','Reaktioner på dina inlägg.',''),('streak','Längsta svit','dagar i följd',''),('first','Första aktiva dag','',''),('last','Senaste aktiva dag','',''),('month','Flest inlägg under en månad','månad · inlägg',''),('replies','Egna direkta svar','',''),('rooms','Kanaler du skrev i','',''),('months','Månader du skrev i','',''),('average','Inlägg per aktiv dag','',''),('share','Andel svar','','')] %}
+{% for key,label,caption,style in [('messages','Du hade saker att säga.','Meddelanden i kanalchattarna.',''),('channel','Din hemmaplan','','sync-channel'),('emoji','Din signatur','','sync-emoji'),('days','Aktiva dagar','',''),('reactions','Reaktioner','På dina inlägg',''),('streak','Längsta svit','dagar i följd',''),('first','Första aktiva dag','',''),('last','Senaste aktiva dag','',''),('month','Toppmånad','',''),('replies','Direkta svar','',''),('rooms','Aktiva kanaler','',''),('months','Aktiva månader','',''),('average','Inlägg / aktiv dag','',''),('share','Andel svar','','')] %}
 <article class="sync-card {{ style }}" hidden>{% if loop.index > 3 %}<svg class="metric-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#metric-{{ key }}"></use></svg>{% endif %}<small>{{ label }}</small><strong id="found-{{ key }}"></strong><span>{{ caption }}</span></article>
 {% endfor %}
 </div><p id="sync-wait">Dina första upptäckter dyker upp här när vi hittar dem.</p>
@@ -108,10 +125,11 @@ function updateDiscoveries(done,total,data,complete) {
     const value=data[key], card=field.parentElement;
     card.hidden=value==null || (!data.messages && !complete);
     if (card.hidden) continue;
-    const caption=key==='channel'?data.channelCount+' inlägg':key==='emoji'?data.uses+' gånger':null;
+    const caption=key==='channel'?data.channelCount+' inlägg':key==='emoji'?data.uses+' gånger':key==='month' && data.monthCount!=null?data.monthCount.toLocaleString('sv-SE')+' inlägg':null;
     const formatted=value.toLocaleString('sv-SE');
     if (field.textContent===formatted && (caption===null || field.nextElementSibling.textContent===caption)) continue;
     field.textContent=formatted;
+    field.title=formatted;
     if (caption!==null) field.nextElementSibling.textContent=caption;
     card.classList.remove('flash');
     void card.offsetWidth;
