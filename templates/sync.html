@@ -40,7 +40,6 @@
 .sync-found{padding-inline:clamp(.25rem,1.3vw,1rem)}.sync-heading h2{font-size:clamp(1.4rem,3vw,2rem);letter-spacing:-.045em}
 .sync-grid{grid-template-columns:repeat(12,minmax(0,1fr))}
 .sync-card{grid-column:span 2;padding:1rem}.sync-card:first-child{grid-column:span 5}.sync-card:nth-child(2){grid-column:span 4}.sync-card:nth-child(3){grid-column:span 3}.sync-card:nth-child(4),.sync-card:nth-child(5){grid-column:span 3}
-.sync-card:nth-child(n+4) strong{font-size:clamp(1.05rem,2vw,1.7rem)}
 .sync-notes{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:.9rem 0 .65rem}
 .sync-notes>div,#live-channels{padding:1.15rem;border:1px solid #dedbd4;border-radius:12px}.sync-notes h2,#live-channels h2{font-size:1.3rem}.script-note{background:linear-gradient(135deg,#f3e8da,#fffaf2)}
 .sync-notes>div{min-width:0;padding:.8rem 1rem}
@@ -70,25 +69,25 @@
 @media(max-width:780px){.production-layout{max-width:none;grid-template-columns:1fr}.production-stages{background:rgba(244,223,96,.91);border-radius:.5rem;padding-inline:.55rem}.sync-hero>h1{max-width:76%}.sync-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sync-grid .sync-card{grid-column:span 1}.sync-grid .sync-card:first-child{grid-column:1/-1}.sync-notes{grid-template-columns:1fr}}
 #live-channels .channel-scroll{max-height:min(48vh,23rem);overflow:auto;scrollbar-gutter:stable}
 #live-channels thead th{position:sticky;top:0;background:#fbfaf7;z-index:1;box-shadow:inset 0 -1px #dedbd4}
-.sync-card .metric-icon{float:right;width:1.4rem;height:1.4rem;margin:0 0 .25rem .4rem;color:#a23e18;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sync-card{position:relative;min-width:0;container-type:inline-size}
 .sync-card:not([hidden]){display:flex;flex-direction:column;justify-content:center;gap:.3rem}
 .sync-card small,.sync-card strong,.sync-card span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sync-card small{display:block;line-height:1.25;font-size:.69rem;letter-spacing:.025em}
 .sync-card span{font-size:.88rem;line-height:1.25}
 .sync-card span:empty{display:none}
-.sync-card:nth-child(n+4){min-height:5.7rem;padding:.72rem .85rem}
-.sync-card:nth-child(n+4) strong{font-size:clamp(1.65rem,21cqw,2.45rem);line-height:1.05;font-weight:700}
-.sync-card :is(#found-first,#found-last){font-size:clamp(1rem,17cqw,1.8rem)}
-.sync-card .metric-icon{position:absolute;right:.7rem;bottom:.75rem;width:1rem;height:1rem}
-.sync-card:has(.metric-icon) strong{padding-right:1.15rem}
-.sync-card:has(#found-first,#found-last) .metric-icon{display:none}
-.sync-card:has(#found-first,#found-last) strong{padding-right:0}
 .sync-card:first-child strong{font-size:clamp(3.6rem,23cqw,6rem);line-height:.98}
 .sync-channel strong,.sync-emoji strong{font-size:clamp(1.85rem,14cqw,3.1rem);line-height:1.08}
 
-.sync-card:has(#found-first,#found-last) .metric-icon{display:block;top:.55rem;bottom:auto;width:.85rem;height:.85rem}
-.sync-card:has(#found-first,#found-last) small{padding-right:.9rem}
+.sync-card.secondary:not([hidden]){
+  display:grid;grid-template-rows:1rem 2rem 1rem;align-content:center;justify-content:stretch;
+  gap:.25rem;block-size:6.5rem;padding:.875rem;background:#eeece5;
+}
+.secondary small{align-self:center;color:#514e46;font-size:.6875rem;letter-spacing:.02em}
+.secondary strong{align-self:baseline;font-size:1.875rem;font-weight:650;line-height:2rem;font-variant-numeric:tabular-nums}
+.secondary :is(#found-first,#found-last){font-size:clamp(1rem,16cqw,1.55rem)}
+.secondary span{color:#57534b;font-size:.78rem;line-height:1rem;padding-right:1rem}
+.secondary .metric-icon{position:absolute;right:.875rem;bottom:1rem;width:.78rem;height:.78rem;color:#966d52;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:781px) and (max-width:1000px){.sync-grid .secondary{grid-column:span 3}}
 </style>
 <section class="sync-sheet">
 <div class="sync-hero"><small>◉ &nbsp; Produktion pågår / 2026</small><h1>Din historia blir <em>film.</em></h1>
@@ -105,8 +104,8 @@
 <div class="sync-found"><div class="sync-heading"><h2>Det här har vi hittat hittills</h2><small id="sync-label">Preliminärt</small></div>
 {% include "metric-icons.html" %}
 <div class="sync-grid">
-{% for key,label,caption,style in [('messages','Du hade saker att säga.','Meddelanden i kanalchattarna.',''),('channel','Din hemmaplan','','sync-channel'),('emoji','Din signatur','','sync-emoji'),('days','Aktiva dagar','',''),('reactions','Reaktioner','På dina inlägg',''),('streak','Längsta svit','dagar i följd',''),('first','Första aktiva dag','',''),('last','Senaste aktiva dag','',''),('month','Toppmånad','',''),('replies','Direkta svar','',''),('rooms','Aktiva kanaler','',''),('months','Aktiva månader','',''),('average','Inlägg / aktiv dag','',''),('share','Andel svar','','')] %}
-<article class="sync-card {{ style }}" hidden>{% if loop.index > 3 %}<svg class="metric-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#metric-{{ key }}"></use></svg>{% endif %}<small>{{ label }}</small><strong id="found-{{ key }}"></strong><span>{{ caption }}</span></article>
+{% for key,label,caption,style in [('messages','Du hade saker att säga.','Meddelanden i kanalchattarna.',''),('channel','Din hemmaplan','','sync-channel'),('emoji','Din signatur','','sync-emoji'),('days','Aktiva dagar','',''),('reactions','Reaktioner','På dina inlägg',''),('streak','Längsta svit','dagar i följd',''),('first','Första inlägg','',''),('last','Senaste inlägg','',''),('month','Toppmånad','',''),('replies','Direkta svar','',''),('rooms','Aktiva kanaler','',''),('months','Aktiva månader','',''),('average','Dagssnitt','Inlägg / aktiv dag',''),('share','Andel svar','','')] %}
+<article class="sync-card {{ style }}{% if loop.index > 3 %} secondary{% endif %}" hidden>{% if loop.index > 3 %}<svg class="metric-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#metric-{{ key }}"></use></svg>{% endif %}<small>{{ label }}</small><strong id="found-{{ key }}"></strong><span>{{ caption }}</span></article>
 {% endfor %}
 </div><p id="sync-wait">Dina första upptäckter dyker upp här när vi hittar dem.</p>
 <div class="sync-notes"><div id="live-highlights"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>Inlägg att återbesöka</h2></div>
