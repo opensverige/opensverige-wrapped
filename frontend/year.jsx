@@ -70,7 +70,12 @@ window.showYear = stats => {
   document.getElementById('video-status').textContent='';
   root.render(<ScriptPreview key={JSON.stringify(stats)} stats={stats} onCreate={playYear}/>);
 };
-function playYear(stats) {
+async function playYear(stats) {
+  await Promise.all([
+    document.fonts.load('700 24px "Familjen Grotesk"'),
+    document.fonts.load('italic 24px "Instrument Serif"'),
+    document.fonts.load('500 24px "JetBrains Mono"')
+  ]);
   const scenes = buildScenes(stats);
   root.render(<Player key={JSON.stringify(scenes)} component={YearCard} inputProps={{stats,scenes}}
     durationInFrames={totalFrames(scenes)} compositionWidth={1080} compositionHeight={1350}

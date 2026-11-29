@@ -7,6 +7,14 @@ import {fps,totalFrames,buildScenes} from './design';
 self.onmessage = async ({data: stats}) => {
   let encoder;
   try {
+    await Promise.all([
+      ['Familjen Grotesk','familjen',{weight:'400 700'}],
+      ['Instrument Serif','instrument',{style:'italic'}],
+      ['JetBrains Mono','jetbrains',{weight:'400 500'}]
+    ].map(async ([name,file,options])=>{
+      const face=new FontFace(name,'url(/static/fonts/'+file+'.ttf)',options);
+      self.fonts.add(await face.load());
+    }));
     const scenes = buildScenes(stats);
     const frames = totalFrames(scenes);
     const image = await loadImages(stats);

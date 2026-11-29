@@ -8,7 +8,7 @@
   let completed = false;
   function label(value, x, y, size, color, weight = 600) {
     ctx.fillStyle = color;
-    ctx.font = weight + ' ' + size + 'px "Segoe UI", sans-serif';
+    ctx.font = weight + ' ' + size + 'px "Familjen Grotesk", sans-serif';
     ctx.fillText(value, x, y, 928);
   }
   function draw() {

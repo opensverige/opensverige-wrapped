@@ -13,14 +13,14 @@
   padding-block: .35em;
   border-block: 1px solid #dedbd4;
   color: #706d65;
-  font: clamp(1.1rem, 3vw, 1.75rem)/1.15 ui-monospace, monospace;
+  font: clamp(1.1rem, 3vw, 1.75rem)/1.15 "JetBrains Mono", monospace;
   transform: rotate(-1.3deg) scaleX(1.025);
 }
 .band-lane:nth-child(2) {
   background: #171717;
   color: #fbfaf7;
   border-color: #171717;
-  font-family: Arial, sans-serif;
+  font-family: "Familjen Grotesk", sans-serif;
   font-weight: 700;
   transform: rotate(.8deg) scaleX(1.025);
 }
@@ -36,13 +36,13 @@
   padding: .25em .78em .34em;
   color: #171717;
   background: #fbfaf7;
-  font: italic clamp(1.7rem, 4vw, 2.8rem)/1 Georgia, serif;
+  font: italic clamp(1.7rem, 4vw, 2.8rem)/1 "Instrument Serif", serif;
   box-shadow: 0 8px 20px #17171716;
 }
 @keyframes wrapped-scroll { from { transform: translateX(0); } to { transform: translateX(-12.5%); } }
 @media (prefers-reduced-motion: reduce) { .band-track { animation: none; } }
 
-.brand-title em { color: #ac3917; font: italic 1.03em/.98 Georgia, serif; letter-spacing: -.055em; }
+.brand-title em { color: #ac3917; font: italic 1.03em/.98 "Instrument Serif", serif; letter-spacing: -.055em; }
 .year-panel #year-preview > div { margin-inline: auto; }
 .year-actions { margin-top: 1.25rem; display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; }
 .year-panel #video-status { text-align:center; }

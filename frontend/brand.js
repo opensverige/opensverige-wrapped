@@ -6,7 +6,7 @@ export function profileAvatar(elements,stats,x,y,size,ink,paper) {
   elements.push(
     {tag:'rect',props:{x,y,width:size,height:size,rx:size/2,fill:ink}},
     {tag:'text',value:initial.toLocaleUpperCase('sv-SE'),props:{
-      x:x+size/2,y:y+size*.68,fontSize:size*.51,fontFamily:'Arial, sans-serif',
+      x:x+size/2,y:y+size*.68,fontSize:size*.51,fontFamily:'Familjen Grotesk, sans-serif',
       fontStyle:'normal',fontWeight:700,fill:paper,opacity:1,textAnchor:'middle'
     }}
   );

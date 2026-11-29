@@ -9,9 +9,9 @@ const W = 1080,
   lime = "#D9FF74",
   rust = "#B64A29",
   ink = "#171B17";
-const sans = "Arial, sans-serif",
-  mono = "Consolas, monospace",
-  serif = "Georgia, serif";
+const sans = "Familjen Grotesk, sans-serif",
+  mono = "JetBrains Mono, monospace",
+  serif = "Instrument Serif, serif";
 const clamp = (x) => Math.max(0, Math.min(1, x));
 const ease = (x) => 1 - Math.pow(1 - clamp(x), 4);
 const smooth = (x) => {
