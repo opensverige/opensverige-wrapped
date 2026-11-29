@@ -92,7 +92,7 @@ def home():
                   or profile.get("full_name") or user["user_metadata"].get("full_name")
                   or "Discord-medlem")
     return render_template("index.html", csrf=form_token() if user else None, member=member,
-                           saved_films=saved_films, has_snapshots=has_snapshots)
+                           saved_films=saved_films, has_snapshots=has_snapshots, has_wrapped=bool(saved_films or has_snapshots))
 
 
 @app.get("/filmer")
@@ -111,7 +111,7 @@ def film_library():
     for film in library:
         by_run[film["run_id"]].append(film)
     return render_template("films.html", member=member, library=library, snapshots=snapshots,
-                           by_run=by_run)
+                           by_run=by_run, has_wrapped=True)
 
 
 @app.get("/filmer/underlag/<uuid:run_id>")
@@ -137,7 +137,7 @@ def saved_script(run_id):
     else:
         payload = dict(run=dict(stats=stats, stories=run["stories"]), channels=channels)
     return render_template("saved-script.html", version=version, run_id=str(run_id), payload=payload,
-                           format_label=films.FORMATS[selected_format], member=member, csrf=form_token())
+                           format_label=films.FORMATS[selected_format], has_wrapped=True, member=member, csrf=form_token())
 
 
 @app.route("/login")
@@ -344,8 +344,9 @@ def data():
     }
     channels = readable_channels(member)
     year_view = request.path in ('/mitt-ar', '/year')
-    if year_view:
-        with history.connect() as db:
+    with history.connect() as db:
+        has_wrapped = bool(films.snapshots(db, profile['id'], channels) or films.saved(db, profile['id'], channels))
+        if year_view:
             history.enqueue(db, profile['id'], list(channels))
     _, catalog, _ = channel_catalog()
     voice_ids = {channel["id"] for channel in catalog if channel["type"] in (2, 13)}
@@ -359,7 +360,7 @@ def data():
         content_access = bool(flags & ((1 << 18) | (1 << 19)))
     except (requests.RequestException, KeyError, ValueError):
         pass
-    return render_template("data.html", member=member, year_view=year_view, content_access=content_access, rows=rows, channels=channels, voice_ids=voice_ids, csrf=form_token(),
+    return render_template("data.html", member=member, has_wrapped=has_wrapped, year_view=year_view, content_access=content_access, rows=rows, channels=channels, voice_ids=voice_ids, csrf=form_token(),
                            prompts=[("Nominering", RULES), ("Redigering", EDITOR), ("Manusgranskning", SCRIPT_REVIEW), ("Faktagranskning", FACT_CHECK)])
 
 
