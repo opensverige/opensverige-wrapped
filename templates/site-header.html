@@ -3,7 +3,7 @@
   <nav class="site-nav shell" aria-label="Huvudmeny">
     <a class="site-brand" href="/" aria-label="OpenSverige Wrapped, startsidan">OpenSverige<span>Wrapped / 2026</span></a>
     <div class="site-links">
-      {% if member or request.cookies.get('osw_access') %}<a href="/filmer"{% if request.path == '/filmer' %} aria-current="page"{% endif %}>Mina filmer</a><a href="/data"{% if request.path == '/data' %} aria-current="page"{% endif %}>Visa mina data</a>{% endif %}
+      {% if member or request.cookies.get('osw_access') %}{% if saved_films is undefined or saved_films %}<a href="/filmer"{% if request.path == '/filmer' %} aria-current="page"{% endif %}>Mina filmer</a>{% endif %}<a href="/data"{% if request.path == '/data' %} aria-current="page"{% endif %}>Visa mina data</a>{% endif %}
     </div>
   </nav>
 </header>

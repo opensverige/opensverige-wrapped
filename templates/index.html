@@ -62,7 +62,7 @@
       <h1>Ditt år i<em>OpenSverige.</em></h1>
       <p class="feature-intro">Dina byggen, samtal och sidospår från Discord blir en egen film. Du får läsa manuset först.</p>
       <div class="feature-actions">
-        {% if member %}<a class="primary-action" href="/filmer#valj-dataversion">Generera mitt år <span aria-hidden="true">→</span></a>
+        {% if member %}<a class="primary-action" href="{{ '/filmer#valj-dataversion' if has_snapshots else '/mitt-ar' }}">{{ 'Skapa min film' if has_snapshots else 'Skapa mitt Wrapped' }} <span aria-hidden="true">→</span></a>
         {% else %}<a class="primary-action" href="/login">Logga in med Discord <span aria-hidden="true">→</span></a>{% endif %}
       </div>
     </div>

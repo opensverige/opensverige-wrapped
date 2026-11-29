@@ -77,6 +77,7 @@ def home():
     user = current_user()
     member = None
     saved_films = []
+    has_snapshots = False
     if user:
         uid = discord_identity(user)
         member_record = api(f"/guilds/{GUILD}/members/{uid}", "Bot " + os.environ["DISCORD_BOT_TOKEN"])
@@ -84,13 +85,15 @@ def home():
         with history.connect() as db:
             history.enqueue(db,uid,list(channels))
             saved_films = films.saved(db, uid, channels)
+            if not saved_films:
+                has_snapshots = bool(films.snapshots(db, uid, channels))
         profile = next((entry.get("identity_data") or {} for entry in user.get("identities", [])
                         if entry.get("provider") == "discord"), {})
         member = (profile.get("preferred_username") or profile.get("user_name")
                   or profile.get("full_name") or user["user_metadata"].get("full_name")
                   or "Discord-medlem")
     return render_template("index.html", csrf=form_token() if user else None, member=member,
-                           saved_films=saved_films)
+                           saved_films=saved_films, has_snapshots=has_snapshots)
 
 
 @app.get("/filmer")
@@ -103,6 +106,8 @@ def film_library():
     with history.connect() as db:
         library = films.saved(db, uid, channels)
         snapshots = films.snapshots(db, uid, channels)
+    if not library and not snapshots:
+        return redirect("/")
     by_run = defaultdict(list)
     for film in library:
         by_run[film["run_id"]].append(film)
