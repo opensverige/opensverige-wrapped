@@ -130,6 +130,10 @@ def saved_script(run_id):
                          (uid, STORY, str(run_id))).fetchone()
         if not row or not set(row[0]["channels"]) <= channels.keys():
             abort(404)
+        if request.args.get("view") == "production":
+            existing = db.execute("""select distinct coalesce(result->>'format','editorial')
+                from public.osw_generated_results where member_id=%s and kind=%s
+                and split_part(cache_key,'/',1)=%s""",(uid,films.FILM,str(run_id))).fetchall()
     run,version = row
     stats = {k:v for k,v in run["stats"].items() if k not in ("gollum", "theme", "conversation")}
     stats.setdefault("avatar", discord_avatar(member,GUILD))
@@ -138,7 +142,7 @@ def saved_script(run_id):
     else:
         payload = dict(run=dict(stats=stats, stories=run["stories"]), channels=channels)
     if request.args.get("view") == "production":
-        return payload
+        return dict(payload, saved_formats=[item[0] for item in existing])
     return render_template("saved-script.html", version=version, run_id=str(run_id), payload=payload,
                            format_label=films.FORMATS[selected_format], has_wrapped=True, member=member, csrf=form_token())
 

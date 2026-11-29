@@ -93,33 +93,45 @@ window.addEventListener('hashchange',openLinkedVersion);
 
 async function openProductionFilm(id) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error('Ogiltigt manus.');
-  const response=await fetch('/filmer/underlag/'+id+'?view=production');
-  if(!response.ok) throw new Error('Manuset är sparat men kunde inte öppnas. Försök igen.');
-  const payload=await response.json();
-  if(!window.showYear) await new Promise((resolve,reject)=>{
-    const script=document.createElement('script');
-    script.src='/static/year-player.js';
-    script.onload=resolve;
-    script.onerror=()=>reject(new Error('Filmspelaren kunde inte laddas. Försök igen.'));
-    document.head.append(script);
-  });
   const panel=document.querySelector('#production-film');
-  if (new URLSearchParams(location.search).has('manus')) {
-    panel.nextElementSibling.hidden=true;
-  } else {
-    history.replaceState(null,'','/mitt-ar?manus='+id);
+  if (new URLSearchParams(location.search).has('manus')) panel.nextElementSibling.hidden=true;
+  history.replaceState(null,'','/mitt-ar?manus='+id);
+  const {saveFilm}=await import('/static/film-storage.mjs');
+  async function produce() {
+    for (const [format,index,name] of [['stats',3,'statistikfilmen'],['editorial',4,'den redaktionella filmen']]) {
+      productionStage(index,0,0,'Förbereder '+name);
+      yearProgress.textContent='Behåll fliken öppen medan dina filmer skapas.';
+      const response=await fetch('/filmer/underlag/'+id+'?view=production&format='+format,{cache:'no-store'});
+      if(!response.ok) throw new Error('Filmunderlaget kunde inte hämtas.');
+      const payload=await response.json();
+      if(payload.saved_formats.includes(format)) continue;
+      const input=payload.stats ?? filmInput(payload.run,payload.channels);
+      const file=await new Promise((resolve,reject)=>{
+        const worker=new Worker('/static/year-export.js');
+        const failed=()=>{worker.terminate();reject(new Error('Det gick inte att skapa '+name+'.'));};
+        worker.onerror=failed;
+        worker.onmessage=({data})=>{
+          if(data.error) return failed();
+          if(data.file){worker.terminate();resolve(data.file);return;}
+          productionStage(index,data.percent,100,'Skapar '+name+' · '+data.percent+' %');
+        };
+        worker.postMessage({...input,format});
+      });
+      productionStage(index,100,100,'Sparar '+name);
+      await saveFilm(file,id,csrf,format);
+    }
+    productionStage(5,100,100,'Båda filmerna är klara');
+    yearProgress.textContent='Din statistikfilm och din redaktionella årsfilm är sparade.';
+    panel.hidden=false;
   }
-  panel.hidden=false;
-  productionStage(3,0,0,'Ditt manus är klart');
-  yearProgress.textContent='Läs scenerna här nedanför och välj Skapa min film.';
-  const status=document.querySelector('#video-status');
-  new MutationObserver(()=>{
-    const message=status.textContent;
-    if(!message) return;
-    const saved=!document.querySelector('#saved-film-link').hidden;
-    const percent=message.match(/(\d+)\s*%/);
-    productionStage(saved?5:4,saved?100:Number(percent?.[1]),saved||percent?100:0,saved?'Din film är klar':message);
-    yearProgress.textContent=saved?'Din privata MP4 är sparad.': 'Behåll fliken öppen medan filmen skapas.';
-  }).observe(status,{childList:true,subtree:true,characterData:true});
-  window.showYear({...filmInput(payload.run,payload.channels),runId:id});
+  try {
+    if(navigator.locks) await navigator.locks.request('wrapped-filmer-'+id,produce);
+    else await produce();
+  } catch(error) {
+    yearProgress.textContent=error.message;
+    const retry=document.querySelector('#retry-story');
+    retry.hidden=false;
+    retry.textContent='Fortsätt skapa filmerna';
+    retry.onclick=()=>{retry.hidden=true;openProductionFilm(id);};
+  }
 }
