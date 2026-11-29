@@ -66,7 +66,7 @@
     <div class="poster-copy">
       <p>Ditt år. Din berättelse.</p>
       <h1 id="poster-title">Du skrev historien.<em>Vi gjorde filmen.</em></h1>
-      <a class="primary-action" href="{{ ('/filmer#valj-dataversion' if has_snapshots else '/mitt-ar') if member else '/login' }}">Avslöja mitt 2026 <span aria-hidden="true">→</span></a>
+      <a class="primary-action" href="{{ (('/mitt-ar?manus=' ~ latest_snapshot.id) if latest_snapshot else '/mitt-ar') if member else '/login' }}">Avslöja mitt 2026 <span aria-hidden="true">→</span></a>
     </div>
   </section>
 {% endif %}
