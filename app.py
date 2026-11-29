@@ -136,6 +136,8 @@ def saved_script(run_id):
         payload = dict(stats=films.stats_input(stats))
     else:
         payload = dict(run=dict(stats=stats, stories=run["stories"]), channels=channels)
+    if request.args.get("view") == "production":
+        return payload
     return render_template("saved-script.html", version=version, run_id=str(run_id), payload=payload,
                            format_label=films.FORMATS[selected_format], has_wrapped=True, member=member, csrf=form_token())
 
@@ -346,7 +348,7 @@ def data():
     year_view = request.path in ('/mitt-ar', '/year')
     with history.connect() as db:
         has_wrapped = bool(films.snapshots(db, profile['id'], channels) or films.saved(db, profile['id'], channels))
-        if year_view:
+        if year_view and not request.args.get("manus"):
             history.enqueue(db, profile['id'], list(channels))
     _, catalog, _ = channel_catalog()
     voice_ids = {channel["id"] for channel in catalog if channel["type"] in (2, 13)}

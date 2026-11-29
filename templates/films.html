@@ -26,7 +26,7 @@
 <tbody>{% for snap in snapshots %}<tr id="version-{{ snap.id }}">
 <th scope="row"><a href="/data#underlag-{{ snap.id }}">Dataversion {{ snap.version }}</a></th>
 <td><div class="film-formats">
-<a href="/filmer/underlag/{{ snap.id }}" aria-label="Redaktionell film från dataversion {{ snap.version }}">Redaktionell film</a>
+<a href="/mitt-ar?manus={{ snap.id }}" aria-label="Redaktionell film från dataversion {{ snap.version }}">Redaktionell film</a>
 <a href="/filmer/underlag/{{ snap.id }}?format=stats" aria-label="Bara statistik från dataversion {{ snap.version }}">Bara statistik</a>
 </div></td>
 <td><time datetime="{{ snap.date.isoformat() }}">{{ snap.date.strftime('%Y-%m-%d %H.%M') }}</time></td>

@@ -19,14 +19,23 @@
 @media(prefers-reduced-motion:reduce){.sync-card.flash{animation:none}}
 .sync-hero button:not([hidden]){display:inline-flex;margin-top:1rem;padding:.75rem 1.25rem;border-radius:2rem;background:#151515;color:#fff;font-weight:650}
 .sync-hero button:focus-visible{outline:3px solid #151515;outline-offset:3px}
+.production-monitor{background:#151515;color:#fbfaf7;padding:clamp(1rem,3vw,1.6rem);border-radius:14px}
+.production-monitor small{color:#f4dc49}.production-monitor strong{display:block;font-size:clamp(1.6rem,4vw,3rem);margin:.45rem 0}
+.production-monitor p{margin:.8rem 0 0}.production-monitor progress{background:#444;accent-color:#f4dc49}.production-monitor progress::-webkit-progress-value{background:#f4dc49}
+.production-stages{padding:0;list-style:none;margin:1rem 0 0}.production-stages li{display:flex;align-items:center;gap:.75rem;padding:.5rem 0}.production-stages li:before{content:'○'}.production-stages li[data-active]:before{content:'◉'}.production-stages li[data-done]:before{content:'✓'}.production-stages small{margin-left:auto}
 </style>
 <section class="sync-sheet">
-<div class="sync-hero"><small>✳ &nbsp; Ditt år tar form</small><h1>Var det verkligen bara ett år?</h1>
-<p>Vi går igenom dina byggen, konversationer och ögonblick från 2026.</p>
-<div class="sync-line"><p id="year-progress" role="status">Utforskar din Discord-historik …</p><b id="sync-count"></b></div>
-<progress id="sync-bar" aria-label="Färdiglästa kanaler"></progress>
+<div class="sync-hero"><small>◉ &nbsp; Produktion pågår / 2026</small><h1>Din historia blir film.</h1>
+<p>Vi går igenom ditt år i OpenSverige för att skapa din personliga årsfilm.</p>
+<div class="production-monitor"><small id="stage-name">Samlar in ditt år</small>
+<strong id="sync-count">Läser kanaler …</strong>
+<progress id="sync-bar" aria-label="Produktionssteg"></progress>
+<p id="year-progress" role="status">Utforskar din Discord-historik …</p></div>
+<ol class="production-stages">{% for label in ['Samlar in ditt år','Läser din historia','Väljer höjdpunkter och skriver manus','Du granskar manuset','Skapar och sparar filmen'] %}
+<li><span>{{ label }}</span><small>{{ 'Pågår' if loop.first else 'Väntar' }}</small></li>{% endfor %}</ol>
 <button id="retry-data" hidden>Försök hämta data igen</button><button id="retry-story" type="button" hidden>Fortsätt analysen →</button>
 </div>
+<div class="sync-found" id="production-film" hidden><div id="year-preview"></div>{% include "film-actions.html" %}</div>
 <div class="sync-found"><div class="sync-heading"><h2>Det här har vi hittat hittills</h2><small id="sync-label">Preliminärt</small></div>
 <div class="sync-grid">
 {% for key,label,caption,style in [('messages','Du hade saker att säga.','Meddelanden i kanalchattarna.',''),('channel','Din hemmaplan','','sync-channel'),('emoji','Din signatur','','sync-emoji'),('days','Du dök upp.','Aktiva dagar i OpenSverige.',''),('reactions','Du fick respons.','Reaktioner på dina inlägg.','')] %}
@@ -35,6 +44,18 @@
 </div><p id="sync-wait">Dina första upptäckter dyker upp här när vi hittar dem.</p></div>
 </section>
 <script>
+function productionStage(index, count, total, label) {
+  const items=document.querySelectorAll('.production-stages li');
+  items.forEach((item,i)=>{
+    item.toggleAttribute('data-active',i===index);
+    item.toggleAttribute('data-done',i<index);
+    item.lastElementChild.textContent=i<index?'Klar':i===index?'Pågår':'Väntar';
+  });
+  document.querySelector('#stage-name').textContent=items[index]?.firstElementChild.textContent || 'Premiär';
+  document.querySelector('#sync-count').textContent=label;
+  const bar=document.querySelector('#sync-bar');
+  if(total>0){bar.max=total;bar.value=count;}else bar.removeAttribute('value');
+}
 function updateDiscoveries(done,total,data,complete) {
   const bar=document.querySelector('#sync-bar');
   bar.max=total || 1;

@@ -455,5 +455,14 @@ document.querySelector('#voice').onclick = async function () {
     startYearWhenReady();
   }
 };
-document.querySelector('#voice').click();
-</script><script src="/static/film-input.js"></script><script src="/static/stories.js"></script><script>button.click();</script></html>
+{% if not (year_view and request.args.get('manus')) %}document.querySelector('#voice').click();{% endif %}
+</script><script src="/static/film-input.js"></script><script src="/static/stories.js"></script><script>
+{% if year_view and request.args.get('manus') %}
+async function reopenScript(){
+  retryData.hidden=true;
+  try { await openProductionFilm({{ request.args.get('manus')|tojson }}); }
+  catch(error){yearProgress.textContent=error.message;retryData.hidden=false;retryData.onclick=reopenScript;}
+}
+reopenScript();
+{% else %}button.click();{% endif %}
+</script></html>

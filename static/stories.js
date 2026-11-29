@@ -41,6 +41,7 @@ async function loadRuns() {
   }
 }
 let generationId;
+let analysedCount=0;
 let analysisAfter='0', analysing=false;
 async function generateStories(stats, resume=false) {
   if (analysing) return;
@@ -48,6 +49,7 @@ async function generateStories(stats, resume=false) {
   if (!resume) {
     generationId=crypto.randomUUID();
     analysisAfter='0';
+    analysedCount=0;
   }
   analysing=true;
   button.disabled=true;
@@ -57,6 +59,10 @@ async function generateStories(stats, resume=false) {
     storyStatus.textContent='Letar efter berättelser i dina sparade inlägg …';
     yearProgress.textContent='Underlaget är klart. Letar efter berättelser i årets inlägg …';
     for (;;) {
+      const editing=analysedCount>=stats.messages;
+      productionStage(editing?2:1,analysedCount,editing?0:stats.messages,
+        editing?'Manuset tar form':analysedCount.toLocaleString('sv-SE')+' / '+stats.messages.toLocaleString('sv-SE')+' inlägg');
+      yearProgress.textContent=editing?'Väljer scener och granskar dem mot originalinläggen …':'Läser dina sparade inlägg och letar efter berättelser …';
       const response=await fetch('/data/wrappers',{method:'POST',body:new URLSearchParams({
         csrf,run:generationId,after:analysisAfter,stats:JSON.stringify(stats)
       })});
@@ -65,11 +71,12 @@ async function generateStories(stats, resume=false) {
       const step=await response.json();
       if(!response.ok) throw new Error(step.error || 'Analysen avbröts.');
       analysisAfter=step.after;
+      analysedCount=step.count;
       storyStatus.textContent=step.count+' inlägg genomgångna.';
       yearProgress.textContent=storyStatus.textContent+' Förbereder ditt granskade manus …';
       if(step.done) break;
     }
-    location.replace('/filmer#version-'+generationId);
+    await openProductionFilm(generationId);
   } catch(error) {
     yearProgress.textContent=error.message;
     storyStatus.textContent=error.message;
@@ -87,3 +94,36 @@ function openLinkedVersion() {
   }
 }
 window.addEventListener('hashchange',openLinkedVersion);
+
+async function openProductionFilm(id) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error('Ogiltigt manus.');
+  const response=await fetch('/filmer/underlag/'+id+'?view=production');
+  if(!response.ok) throw new Error('Manuset är sparat men kunde inte öppnas. Försök igen.');
+  const payload=await response.json();
+  if(!window.showYear) await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='/static/year-player.js';
+    script.onload=resolve;
+    script.onerror=()=>reject(new Error('Filmspelaren kunde inte laddas. Försök igen.'));
+    document.head.append(script);
+  });
+  const panel=document.querySelector('#production-film');
+  if (new URLSearchParams(location.search).has('manus')) {
+    panel.nextElementSibling.hidden=true;
+  } else {
+    history.replaceState(null,'','/mitt-ar?manus='+id);
+  }
+  panel.hidden=false;
+  productionStage(3,0,0,'Ditt manus är klart');
+  yearProgress.textContent='Läs scenerna här nedanför och välj Skapa min film.';
+  const status=document.querySelector('#video-status');
+  new MutationObserver(()=>{
+    const message=status.textContent;
+    if(!message) return;
+    const saved=!document.querySelector('#saved-film-link').hidden;
+    const percent=message.match(/(\d+)\s*%/);
+    productionStage(saved?5:4,saved?100:Number(percent?.[1]),saved||percent?100:0,saved?'Din film är klar':message);
+    yearProgress.textContent=saved?'Din privata MP4 är sparad.': 'Behåll fliken öppen medan filmen skapas.';
+  }).observe(status,{childList:true,subtree:true,characterData:true});
+  window.showYear({...filmInput(payload.run,payload.channels),runId:id});
+}
