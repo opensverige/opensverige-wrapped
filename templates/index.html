@@ -7,7 +7,19 @@
 {% include "site-header.html" %}
 <main id="innehall" class="home shell">
 {% if problem %}
-  <h1>Ett ögonblick.</h1><p>{{ problem }}</p><a href="/">Till startsidan</a>
+  {% set login_problem = request.endpoint == 'callback' %}
+  <section class="recovery" aria-labelledby="recovery-title">
+    <div class="recovery-art" aria-hidden="true"><i></i><i></i></div>
+    <div class="recovery-copy">
+      <h1 id="recovery-title">{{ 'Logga in igen.' if login_problem else 'Något gick fel.' }}</h1>
+      <p>{{ problem }}</p>
+      <div class="feature-actions">
+        {% if login_problem %}<a class="primary-action" href="/login">Logga in med Discord <span aria-hidden="true">↗</span></a>
+        <a class="secondary-action" href="/">Till startsidan</a>
+        {% else %}<a class="primary-action" href="/">Till startsidan <span aria-hidden="true">→</span></a>{% endif %}
+      </div>
+    </div>
+  </section>
 {% elif result is defined %}
   <h1>{{ 'Exempelåret' if demo else 'Ditt år' }}.</h1>
   {% if demo %}<p>Demo med påhittade siffror.</p>{% include "share.html" %}{% endif %}

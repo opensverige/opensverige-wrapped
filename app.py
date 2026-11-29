@@ -152,7 +152,7 @@ def callback():
     verifier = request.cookies.get("osw_verifier")
     code = request.args.get("code")
     if not verifier or not code:
-        abort(400, "Inloggningen avbröts eller har gått ut. Starta om från startsidan.")
+        abort(400, "Inloggningen avbröts eller har gått ut. Du kan starta en ny inloggning här.")
     exchange = requests.post(SUPABASE + "/token", params={"grant_type": "pkce"},
                              headers={"apikey": PUBLIC_KEY},
                              json={"auth_code": code, "code_verifier": verifier}, timeout=15)

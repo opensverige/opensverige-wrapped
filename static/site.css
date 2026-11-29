@@ -82,3 +82,11 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Bri
   .site-brand span { padding: 0; border: none; font-size: .64rem; }
   .site-links a { font-size: .85rem; }
 }
+
+.recovery { display:grid; grid-template-columns:minmax(0, 1fr) minmax(12rem, .58fr); align-items:center; gap:clamp(2rem,6vw,6rem); padding:clamp(1.5rem,5vw,4.5rem); border:1px solid var(--rule); border-radius:1rem; background:#fff; }
+.recovery-copy { grid-area:1/1; }
+.recovery-copy h1 { margin:0; font-size:clamp(2.8rem,6vw,5.5rem); line-height:.98; letter-spacing:-.07em; }
+.recovery-copy p { margin:1.3rem 0 2rem; max-width:36ch; line-height:1.55; }
+.recovery-art { grid-area:1/2; display:flex; align-items:center; justify-content:center; gap:8%; aspect-ratio:1; overflow:hidden; border-radius:50%; background:repeating-radial-gradient(circle at center,transparent 0 12px,#91af7e38 13px 14px),var(--pine); }
+.recovery-art i { width:13%; height:44%; transform:skew(-9deg); background:var(--acid); }
+@media(max-width:640px) { .recovery { grid-template-columns:1fr; } .recovery-art { grid-area:auto; width:6rem; } .recovery-copy { grid-area:auto; } }
