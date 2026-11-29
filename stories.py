@@ -180,7 +180,7 @@ def install(app, authenticated_member, readable_channels, guild_id):
                     app.logger.warning("Wrapped analysis failed: %s status=%s code=%s phase=%s",
                                        type(exc).__name__, status, code[:60], "nomination" if rows else "editing")
                     detail = "AI-tjänsten kunde inte bearbeta underlaget."
-                    if code == "insufficient_quota":
+                    if code in ("insufficient_quota","credit_balance_exhausted"):
                         detail = "AI-projektets saldo eller användningsgräns behöver ses över."
                     elif status in (401,403):
                         detail = "AI-projektets nyckel eller behörighet behöver ses över."
