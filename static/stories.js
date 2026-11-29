@@ -60,6 +60,8 @@ async function generateStories(stats, resume=false) {
       const response=await fetch('/data/wrappers',{method:'POST',body:new URLSearchParams({
         csrf,run:generationId,after:analysisAfter,stats:JSON.stringify(stats)
       })});
+      if(response.status===401) throw new Error('Din inloggning har gått ut. Logga in igen.');
+      if(!response.headers.get('content-type')?.includes('application/json')) throw new Error('Servern svarade inte. Fortsätt från senaste sparade steg.');
       const step=await response.json();
       if(!response.ok) throw new Error(step.error || 'Analysen avbröts.');
       analysisAfter=step.after;

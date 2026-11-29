@@ -17,13 +17,15 @@
 .sync-channel{background:#a23e18;color:white}.sync-emoji{background:#f4dc49}
 .sync-card.flash{animation:arrive .4s ease-out}@keyframes arrive{from{opacity:.72;transform:translateY(4px)}}
 @media(prefers-reduced-motion:reduce){.sync-card.flash{animation:none}}
+.sync-hero button:not([hidden]){display:inline-flex;margin-top:1rem;padding:.75rem 1.25rem;border-radius:2rem;background:#151515;color:#fff;font-weight:650}
+.sync-hero button:focus-visible{outline:3px solid #151515;outline-offset:3px}
 </style>
 <section class="sync-sheet">
 <div class="sync-hero"><small>✳ &nbsp; Ditt år tar form</small><h1>Var det verkligen bara ett år?</h1>
 <p>Vi går igenom dina byggen, konversationer och ögonblick från 2026.</p>
 <div class="sync-line"><p id="year-progress" role="status">Utforskar din Discord-historik …</p><b id="sync-count"></b></div>
 <progress id="sync-bar" aria-label="Färdiglästa kanaler"></progress>
-<button id="retry-data" hidden>Försök hämta data igen</button><button id="retry-story" hidden>Försök igen</button>
+<button id="retry-data" hidden>Försök hämta data igen</button><button id="retry-story" type="button" hidden>Fortsätt analysen →</button>
 </div>
 <div class="sync-found"><div class="sync-heading"><h2>Det här har vi hittat hittills</h2><small id="sync-label">Preliminärt</small></div>
 <div class="sync-grid">

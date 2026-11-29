@@ -20,6 +20,7 @@ fördjupning och samarbeten. Leta efter ordagranna, korta repliker och tydliga f
 Påstå aldrig att en annan person fick hjälp, skrattade eller gjorde något utan uttryckligt stöd.
 Signatur kräver flera belägg. Anta inte relationer. Undvik känsliga och privata ämnen, andras namn,
 personangrepp och hemligheter. Material utan belägg utelämnas. Citera aldrig ur minnet.
+Gör en semantisk läsning: tolka vad medlemmen menar i sitt sammanhang. Leta efter samma bygge, vana eller idé även när ordvalet skiftar. Beskriv vad som binder ihop beläggen i story och ange deras ids. Skilj ett skämt från ett faktiskt löfte.
 Prioritera personlighet, betydelse, berättelse, humor och bevis i den ordningen.
 Svara med JSON {"stories":[{"title":"kort rubrik utan citattecken","story":"en kort mening om händelsen för en publik som inte läst tråden",
 "ids":["exakta meddelande-id som belägger berättelsen"]}]}. Tom lista är giltig."""
@@ -31,7 +32,7 @@ def ask(instruction, data, *, model=None):
     if not key:
         raise ValueError("missing key")
     response = requests.post("https://api.openai.com/v1/chat/completions",
-        headers={"Authorization":"Bearer "+key}, timeout=(5,65), json={
+        headers={"Authorization":"Bearer "+key.strip()}, timeout=(5,65), json={
             "model":model or os.getenv("OSW_QUOTE_MODEL","gpt-4o-mini"),
             "response_format":{"type":"json_object"},
             "messages":[{"role":"system","content":instruction},
@@ -119,6 +120,7 @@ def install(app, authenticated_member, readable_channels, guild_id):
                     if k in supplied and isinstance(supplied[k],dict):
                         stats[k]=supplied[k]
                 run=dict(channels=list(channels),upper=upper,after=0,count=0,stories=[],stats=stats,done=False)
+                history.save_generated(db,uid,KIND,key,run)
             if not set(run["channels"])<=channels.keys():
                 abort(403)
             if not run["done"] and str(run["after"])==request.form.get("after"):
@@ -167,8 +169,23 @@ def install(app, authenticated_member, readable_channels, guild_id):
                         run["data_version"] = db.execute("select coalesce(max(version),0)+1 from (" +
                             VERSIONED_RUNS + ") v", (uid,KIND)).fetchone()[0]
                         run["done"]=True
-                except (requests.RequestException,KeyError,IndexError,TypeError,ValueError):
-                    app.logger.warning("Wrapped editorial step failed",exc_info=False)
-                    return {"error":"AI-analysen kunde inte slutföras. Försök igen från senaste sparade steg."},502
+                except (requests.RequestException,KeyError,IndexError,TypeError,ValueError) as exc:
+                    status = exc.response.status_code if isinstance(exc,requests.HTTPError) else None
+                    code = ""
+                    if status:
+                        try:
+                            code = str(exc.response.json()["error"]["code"] or "")
+                        except (ValueError, KeyError, TypeError):
+                            pass
+                    app.logger.warning("Wrapped analysis failed: %s status=%s code=%s phase=%s",
+                                       type(exc).__name__, status, code[:60], "nomination" if rows else "editing")
+                    detail = "AI-tjänsten kunde inte bearbeta underlaget."
+                    if code == "insufficient_quota":
+                        detail = "AI-projektets saldo eller användningsgräns behöver ses över."
+                    elif status in (401,403):
+                        detail = "AI-projektets nyckel eller behörighet behöver ses över."
+                    elif status == 429:
+                        detail = "AI-tjänsten har nått sin tillfälliga anropsgräns."
+                    return {"error":detail + " Dina inlägg är sparade."},502
                 history.save_generated(db,uid,KIND,key,run)
             return dict(done=run["done"],after=str(run["after"]),count=run["count"])
