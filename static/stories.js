@@ -75,7 +75,7 @@ async function generateStories(stats, resume=false) {
     retry.onclick=()=>generateStories(currentYearStats,true);
   } finally {analysing=false;button.disabled=false;}
 }
-loadRuns().then(openLinkedVersion).catch(error=>{runsList.textContent=error.message;});
+if (!yearView) loadRuns().then(openLinkedVersion).catch(error=>{runsList.textContent=error.message;});
 
 function openLinkedVersion() {
   const target=document.getElementById(location.hash.slice(1));
