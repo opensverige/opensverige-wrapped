@@ -97,6 +97,13 @@ async function openProductionFilm(id) {
   if (new URLSearchParams(location.search).has('manus')) panel.nextElementSibling.hidden=true;
   history.replaceState(null,'','/mitt-ar?manus='+id);
   const {saveFilm}=await import('/static/film-storage.mjs');
+  function showFilm(format, url) {
+    const card=panel.querySelector('[data-player="'+format+'"]');
+    const video=card.querySelector('video');
+    if(video.getAttribute('src')!==url) video.src=url;
+    card.hidden=false;
+    panel.hidden=false;
+  }
   async function produce() {
     for (const [format,index,name] of [['stats',3,'Ditt år i siffror'],['editorial',4,'Din årsberättelse']]) {
       productionStage(index,0,0,'Förbereder '+name);
@@ -104,7 +111,10 @@ async function openProductionFilm(id) {
       const response=await fetch('/filmer/underlag/'+id+'?view=production&format='+format,{cache:'no-store'});
       if(!response.ok) throw new Error('Filmunderlaget kunde inte hämtas.');
       const payload=await response.json();
-      if(payload.saved_formats.includes(format)) continue;
+      if(payload.playback[format]) {
+        showFilm(format,payload.playback[format]);
+        continue;
+      }
       const input=payload.stats ?? filmInput(payload.run,payload.channels);
       const file=await new Promise((resolve,reject)=>{
         const worker=new Worker('/static/year-export.js');
@@ -118,10 +128,10 @@ async function openProductionFilm(id) {
         worker.postMessage({...input,format});
       });
       productionStage(index,100,100,'Sparar '+name);
-      await saveFilm(file,id,csrf,format);
+      showFilm(format,await saveFilm(file,id,csrf,format));
     }
     productionStage(5,100,100,'Båda filmerna är klara');
-    yearProgress.textContent='Båda filmerna finns nu i Mina filmer.';
+    yearProgress.textContent='Spela upp dina filmer här nedanför.';
     panel.hidden=false;
   }
   try {
