@@ -98,7 +98,7 @@ async function openProductionFilm(id) {
   history.replaceState(null,'','/mitt-ar?manus='+id);
   const {saveFilm}=await import('/static/film-storage.mjs');
   async function produce() {
-    for (const [format,index,name] of [['stats',3,'statistikfilmen'],['editorial',4,'den redaktionella filmen']]) {
+    for (const [format,index,name] of [['stats',3,'”Ditt år i siffror”'],['editorial',4,'”Din årsberättelse”']]) {
       productionStage(index,0,0,'Förbereder '+name);
       yearProgress.textContent='Behåll fliken öppen medan dina filmer skapas.';
       const response=await fetch('/filmer/underlag/'+id+'?view=production&format='+format,{cache:'no-store'});
@@ -121,7 +121,7 @@ async function openProductionFilm(id) {
       await saveFilm(file,id,csrf,format);
     }
     productionStage(5,100,100,'Båda filmerna är klara');
-    yearProgress.textContent='Din statistikfilm och din redaktionella årsfilm är sparade.';
+    yearProgress.textContent='Båda filmerna finns nu i Mina filmer.';
     panel.hidden=false;
   }
   try {

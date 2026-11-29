@@ -101,7 +101,7 @@
 <strong id="sync-count">Läser kanaler …</strong>
 <progress id="sync-bar" aria-label="Produktionssteg"></progress>
 <p id="year-progress" role="status">Utforskar din Discord-historik …</p></div>
-<ol class="production-stages">{% for label in ['Samlar in ditt år','Analyserar dina inlägg','Väljer höjdpunkter och skriver manus','Skapar statistikfilmen','Skapar den redaktionella filmen'] %}
+<ol class="production-stages">{% for label in ['Samlar in ditt år','Analyserar dina inlägg','Väljer höjdpunkter och skriver manus','Skapar ”Ditt år i siffror”','Skapar ”Din årsberättelse”'] %}
 <li {% if loop.first %}data-active{% endif %}><span>{{ label }}</span><small>{{ 'Pågår' if loop.first else 'Väntar' }}</small></li>{% endfor %}</ol></div>
 <button id="retry-data" hidden>Försök hämta data igen</button><button id="retry-story" type="button" hidden>Fortsätt analysen →</button>
 </div>

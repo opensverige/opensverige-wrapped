@@ -75,7 +75,7 @@ def signed_link(path, operation, url=None, size=None):
     return url + "?" + urlencode(params)
 
 
-FORMATS = {"editorial": "Redaktionell film", "stats": "Bara statistik"}
+FORMATS = {"editorial": "Din årsberättelse", "stats": "Ditt år i siffror"}
 
 
 def film_format(value):
