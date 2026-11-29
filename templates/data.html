@@ -23,13 +23,14 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px so
 <dt>Registrerade kanalbesök</dt><dd id="visit-total"></dd></dl>
 </div><button id="voice">Uppdatera rösttid</button> <button id="load">Visa senaste sparade data</button><p role="status" id="status"></p><p id="session-help" hidden><a href="/data">Öppna datasidan igen och fortsätt</a></p><dl id="metrics"></dl><details><summary>Egna inlägg per aktiv dag</summary><div id="daily"></div></details></section>
 <section hidden><h2>Dina citat från året</h2><p>Hitta repliker du återkommer till. Hitta också roliga engångsrepliker med högst en kvarvarande emoji-reaktion. När du trycker skickas återkommande fraser och korta egna inlägg till OpenAI för urval.</p><button id="pick-quotes" hidden>Hitta mina citat</button><p id="phrase-status" role="status"></p><dl id="phrase-list"></dl></section>
-<section><h2>Dina inlägg att återbesöka</h2><p id="post-status">Letar i kanalhistoriken …</p><dl id="post-list"></dl></section><section><h2>Statistik per kanal</h2><div class="channel-scroll" role="region" aria-label="Statistik per kanal" tabindex="0" style="overflow:auto"><table><thead><tr><th>Kanal</th><th>Inlägg</th><th>Dagar</th><th>Egna svar</th><th>Reaktioner</th><th>Chattstatus</th><th>Rösttid</th><th>Skärmdelning</th><th>Röstbesök</th></tr></thead><tbody>{% for id,name in channels.items() %}<tr id="ch-{{ id }}"><th scope="row">#{{ name }}</th><td>—</td><td>—</td><td>—</td><td>—</td><td>Väntar</td>{% if id in voice_ids %}<td data-voice="time">…</td><td data-voice="stream">…</td><td data-voice="visits">…</td>{% else %}<td>—</td><td>—</td><td>—</td>{% endif %}</tr>{% endfor %}</tbody></table></div></section>{% if year_view %}</div>{% endif %}</main>
+<section><h2>Dina inlägg att återbesöka</h2><p id="post-status">Letar i kanalhistoriken …</p><dl id="post-list"></dl></section><section><h2>Statistik per kanal</h2><div class="channel-scroll" role="region" aria-label="Statistik per kanal" tabindex="0" style="overflow:auto"><table><thead><tr><th>Kanal</th><th>Inlägg</th><th>Dagar</th><th>Egna svar</th><th>Reaktioner</th><th>Chattstatus</th><th>Rösttid</th><th>Skärmdelning</th><th>Röstbesök</th></tr></thead><tbody>{% for id,name in channels.items() %}<tr id="ch-{{ id }}"><th scope="row">#{{ name }}</th><td>—</td><td>—</td><td>—</td><td>—</td><td data-sync="waiting">Väntar</td>{% if id in voice_ids %}<td data-voice="time">…</td><td data-voice="stream">…</td><td data-voice="visits">…</td>{% else %}<td>—</td><td>—</td><td>—</td>{% endif %}</tr>{% endfor %}</tbody></table></div></section>{% if year_view %}</div>{% endif %}</main>
 <aside id="scan-toast" aria-hidden="true" hidden><strong></strong><span></span></aside>
 <script>
 {% if year_view %}
 document.querySelector('#live-highlights').append(document.querySelector('#post-status'),document.querySelector('#post-list'));
 document.querySelector('#live-channels').append(document.querySelector('table').parentElement);
 {% endif %}
+const channelStatus = {reading:"Läser sparad statistik",done:"Synkad",retry:"Försöker igen",active:"Synkar",missing:"Ej insamlad"};
 const channels = {{ channels|tojson }};
 const csrf = {{ csrf|tojson }};
 const button = document.querySelector('#load');
@@ -132,7 +133,7 @@ button.onclick = async () => {
   const daily = document.querySelector("#daily");
   daily.replaceChildren();
   metrics.replaceChildren();
-  for(const row of document.querySelectorAll("tr[id^=ch-]")){for(const cell of Array.from(row.cells).slice(1,5))cell.textContent="—";row.cells[5].textContent="Väntar";}
+  for(const row of document.querySelectorAll("tr[id^=ch-]")){for(const cell of Array.from(row.cells).slice(1,5))cell.textContent="—";row.cells[5].textContent="Väntar";row.cells[5].dataset.sync="waiting";}
   const days = new Map(), months = new Map(), totals = {};
   const highlights = new Map();
   const phrases = new Map();
@@ -363,7 +364,9 @@ button.onclick = async () => {
       for (const [channel,state] of Object.entries(states)) {
         const job = snapshot.jobs[channel];
         if (job?.done) finished++;
-        state.cells[5].textContent = job?.done ? (snapshot.more ? 'Läser sparad statistik' : 'Klar') : job?.retry ? 'Försöker igen' : job ? 'Synkar' : 'Ej insamlad';
+        const phase = job?.done ? (snapshot.more ? 'reading' : 'done') : job?.retry ? 'retry' : job ? 'active' : 'missing';
+        state.cells[5].dataset.sync = phase;
+        state.cells[5].textContent = channelStatus[phase];
         if (job?.baseline && !state.days.size) {
           for (let i=1;i<=4;i++) state.cells[i].textContent='0';
         }
