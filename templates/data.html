@@ -313,6 +313,25 @@ button.onclick = async () => {
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
           link.textContent = '#' + channels[post.channel] + ' · ' + post.date;
+          if (yearView) {
+            const row=document.createElement('div');
+            const icon=document.createElement('span');
+            icon.className='highlight-icon';
+            icon.setAttribute('aria-hidden','true');
+            icon.textContent={reaction:'♛',laugh:'😂',pin:'📌',sticker:'✦'}[kind];
+            dt.prepend(icon);
+            link.title=link.textContent;
+            dd.append(link);
+            if (kind==='laugh' || kind==='reaction') {
+              const count=document.createElement('span');
+              count.className='highlight-count';
+              count.textContent=post.score+(post.score===1?' reaktion':' reaktioner');
+              dd.append(count);
+            }
+            row.append(dt,dd);
+            list.append(row);
+            continue;
+          }
           dd.append(link);
           if (kind === 'laugh' || kind === 'reaction') dd.append(' · ' + post.score + ' reaktioner');
           if (!yearView && post.emoji.length) dd.append(' (' + post.emoji.map(([e,n])=>e+' × '+n).join(', ') + ')');

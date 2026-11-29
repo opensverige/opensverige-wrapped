@@ -47,8 +47,16 @@
 .sync-notes h2{margin:0 0 .4rem;line-height:1.15}
 .sync-notes p{margin:0;font-size:.9rem;line-height:1.35}
 #live-highlights:has(#post-list:not(:empty)) #post-status{display:none}
-#live-highlights dl{grid-template-columns:minmax(7rem,.8fr) minmax(0,1.4fr);font-size:.8rem;line-height:1.25}
-#live-highlights dt,#live-highlights dd{padding:.35rem 0}
+#live-highlights dl{display:block;margin:0}
+#live-highlights dl>div{position:relative;padding:.46rem 0 .46rem 2.25rem;border-top:1px solid #e5e1d9;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.5rem;align-items:center}
+#live-highlights dt,#live-highlights dd{margin:0;padding:0;border:0;text-align:left}
+#live-highlights dt{grid-column:1;line-height:1.2;font-size:.91rem;font-weight:700}
+#live-highlights dd{display:contents}
+#live-highlights dd a{grid-column:1;font-size:.78rem;font-weight:400;color:#50483f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
+#live-highlights dd a:is(:hover,:focus-visible){text-decoration:underline}
+.highlight-icon{position:absolute;left:0;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:.4rem;background:#fff0bc;color:#a34616;font-size:1.1rem}
+.highlight-count{grid-column:2;grid-row:1/span 2;background:#ebe7df;border-radius:1rem;padding:.15rem .55rem;white-space:nowrap;font-size:.72rem;font-weight:600}
+.sync-notes h2 svg{width:1em;height:1em;vertical-align:-.13em;margin-right:.4rem;stroke:#a34616;fill:none;stroke-width:2;stroke-linejoin:round}
 .sync-notes .script-note{position:relative;isolation:isolate;overflow:hidden;padding-right:clamp(4.6rem,9vw,8rem)}
 .script-note::after{content:"";position:absolute;z-index:-1;right:0;bottom:0;width:clamp(4.4rem,9vw,8rem);height:100%;background:url("/static/manus-filmremsa.svg") right bottom/contain no-repeat}
 #live-channels th,#live-channels td{white-space:nowrap}
@@ -94,8 +102,8 @@
 <article class="sync-card {{ style }}" hidden>{% if loop.index > 3 %}<svg class="metric-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#metric-{{ key }}"></use></svg>{% endif %}<small>{{ label }}</small><strong id="found-{{ key }}"></strong><span>{{ caption }}</span></article>
 {% endfor %}
 </div><p id="sync-wait">Dina första upptäckter dyker upp här när vi hittar dem.</p>
-<div class="sync-notes"><div id="live-highlights"><h2>Inlägg att återbesöka</h2></div>
-<div class="script-note"><h2>Från höjdpunkter till <em>filmmanus.</em></h2><p>Vi väljer ut byggen, repliker och sidospår ur dina inlägg och gör dem till scener i din årsfilm.</p></div></div>
+<div class="sync-notes"><div id="live-highlights"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5z"/></svg>Inlägg att återbesöka</h2></div>
+<div class="script-note"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v11H3zM3 10l-1-5 18-3 1 5zM7 4l3 4m3-5 3 4"/></svg>Från höjdpunkter till <em>filmmanus.</em></h2><p>Vi väljer ut byggen, repliker och sidospår ur dina inlägg och gör dem till scener i din årsfilm.</p></div></div>
 <div id="live-channels"><h2>Statistik per kanal</h2></div></div>
 </section>
 <script>
