@@ -134,7 +134,59 @@ def snapshots(db, uid, channels):
             for key,version,when,required,posts,days,stories in rows if set(required) <= channels.keys()]
 
 
+DM_KIND = "wrapped-premiere-dm-v1"
+
+
+def premiere_dm(uid, run_id, choice=None):
+    key = str(run_id)
+    with history.connect() as db:
+        db.execute("select pg_advisory_xact_lock(hashtextextended(%s,0))", (f"premiere:{uid}:{key}",))
+        state = (history.get_generated(db, uid, DM_KIND, key) or {}).get("state", "off")
+        if state == "sent":
+            return state
+        if choice is not None:
+            state = "pending" if choice else "off"
+            history.save_generated(db, uid, DM_KIND, key, {"state":state})
+        if state != "pending":
+            return state
+        formats = db.execute("""select distinct coalesce(result->>'format','editorial')
+            from public.osw_generated_results where member_id=%s and kind=%s
+            and split_part(cache_key,'/',1)=%s""", (uid, FILM, key)).fetchall()
+        if not {"stats", "editorial"}.issubset(row[0] for row in formats):
+            return state
+        auth = {"Authorization":"Bot " + os.environ["DISCORD_BOT_TOKEN"]}
+        api = "https://discord.com/api/v10"
+        try:
+            channel = requests.post(api+"/users/@me/channels", headers=auth,
+                                    json={"recipient_id":uid}, timeout=5)
+            channel.raise_for_status()
+            message = requests.post(f"{api}/channels/{channel.json()['id']}/messages", headers=auth,
+                json={"content":"🦞 Dina filmer är klara! Se ditt år i OpenSverige: https://opensverige-wrapped.vercel.app/",
+                      "allowed_mentions":{"parse":[]}, "enforce_nonce":True,
+                      "nonce":hashlib.sha256(f"{uid}:{key}".encode()).hexdigest()[:24]}, timeout=5)
+            message.raise_for_status()
+            state = "sent"
+        except requests.HTTPError as error:
+            if error.response.status_code == 403:
+                state = "blocked"
+        except requests.RequestException:
+            pass
+        history.save_generated(db, uid, DM_KIND, key, {"state":state})
+        return state
+
+
 def install(app, member_for_request, readable_channels):
+    @app.post("/data/films/<uuid:run_id>/premiere-dm")
+    def update_premiere_dm(run_id):
+        member = member_for_request()
+        if not isinstance(member, dict):
+            return {"error":"Logga in igen."}, 401
+        choices = {"on":True, "off":False, "status":None}
+        action = request.form.get("choice")
+        if action not in choices:
+            abort(400)
+        return {"state":premiere_dm(member["user"]["id"], run_id, choices[action])}
+
     @app.post("/data/films/<uuid:run_id>/<digest>/<action>")
     def save_film(run_id, digest, action):
         member = member_for_request()
@@ -176,6 +228,7 @@ def install(app, member_for_request, readable_channels):
         with history.connect() as db:
             history.save_generated(db, uid, FILM, key, dict(url=url, name=run["stats"]["name"],
                                    channels=run["channels"], format=selected_format))
+        premiere_dm(uid, run_id)
         return {"saved": True}
 
     @app.get("/filmer/<uuid:run_id>/<digest>")

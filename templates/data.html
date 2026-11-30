@@ -41,6 +41,32 @@ document.querySelector('#live-channels').append(document.querySelector('table').
 const channelStatus = {reading:"Läser sparad statistik",done:"Synkad",retry:"Försöker igen",active:"Synkar",missing:"Ej insamlad"};
 const channels = {{ channels|tojson }};
 const csrf = {{ csrf|tojson }};
+{% if year_view %}
+{
+  const box=document.querySelector('#premiere-dm');
+  const status=document.querySelector('#premiere-dm-status');
+  const run={{ (request.args.get('manus') or request.args.get('korning'))|tojson }};
+  let timer;
+  async function update(choice){
+    clearTimeout(timer);
+    box.disabled=true;
+    try {
+      const response=await fetch('/data/films/'+run+'/premiere-dm',{method:'POST',body:new URLSearchParams({csrf,choice})});
+      if(!response.ok) throw new Error();
+      const {state}=await response.json();
+      box.checked=state==='pending'||state==='sent';
+      box.disabled=state==='sent';
+      status.textContent=({sent:'Premiärmeddelandet har skickats.',blocked:'Discord kunde inte leverera ditt DM. Kontrollera dina DM-inställningar och välj igen.'})[state]||'';
+      if(state==='pending') timer=setTimeout(()=>update('status'),60000);
+    } catch {
+      status.textContent='Kunde inte kontrollera ditt val. Försöker igen.';
+      timer=setTimeout(()=>update(choice),15000);
+    }
+  }
+  box.addEventListener('change',()=>update(box.checked?'on':'off'));
+  if(run) update('status');
+}
+{% endif %}
 const button = document.querySelector('#load');
 const statusLine = document.querySelector('#status');
 function showScanStatus(title, detail) {
