@@ -33,20 +33,16 @@
   {% if link %}<a href="{{ link }}">Öppna ditt inlägg</a>{% endif %}<p><a href="/">Till startsidan</a></p>
 {% elif saved_films %}
   {% set latest = saved_films[0] %}
-  <section class="feature" id="mina-filmer" aria-labelledby="latest-title">
-    <div class="feature-copy">
-      <p class="feature-kicker">Din senaste årsfilm</p>
-      <h1 id="latest-title">{{ latest.name }}<em>Wrapped.</em></h1>
-      <p class="film-date">Sparad <time datetime="{{ latest.date.isoformat() }}">{{ latest.date.strftime('%Y-%m-%d · %H.%M') }}</time>{% if latest.version %} · <a href="/data#underlag-{{ latest.run_id }}">Dataversion {{ latest.version }}</a>{% endif %}</p>
-      <div class="feature-actions">
-        <a class="primary-action" href="/filmer/{{ latest.key }}?download=1" download="OpenSverige-Wrapped-2026.mp4">Ladda ned MP4 <span aria-hidden="true">↓</span></a>
-        <a class="secondary-action" href="/filmer#valj-dataversion">Generera en ny film</a>
-      </div>
+  <section id="mina-filmer" aria-labelledby="latest-title">
+    <h1 id="latest-title">{{ latest.name }} Wrapped.</h1>
+    <div class="wrapped-players">
+      
+      {% include "film-players.html" %}
     </div>
-    <div class="feature-stage film-stage"><video id="latest-film" controls playsinline preload="metadata" aria-label="{{ latest.name }} · Wrapped 2026" src="/filmer/{{ latest.key }}"></video></div>
+  </section>
     <script>
       // Show the cover after its entrance animation. Play the full intro on first playback.
-      const film = document.getElementById('latest-film');
+      for (const film of document.querySelectorAll('#mina-filmer video')) {
       function showCover() {
         if (!film.paused || film.currentTime || !Number.isFinite(film.duration)) return;
         const coverTime = Math.min(1.4, film.duration / 2);
@@ -57,8 +53,9 @@
       }
       if (film.readyState >= 1) showCover();
       else film.addEventListener('loadedmetadata', showCover, {once: true});
+      }
     </script>
-  </section>
+  <a class="secondary-action" href="/filmer#valj-dataversion">Generera en ny film</a>
   <a class="secondary-action" href="/filmer">Alla mina filmer ({{ saved_films|length }})</a>
 {% else %}
   <section class="poster-story" aria-labelledby="poster-title">

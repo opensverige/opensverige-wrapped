@@ -105,7 +105,7 @@ def saved(db, uid, channels):
         from public.osw_generated_results f left join runs r on r.cache_key=split_part(f.cache_key,'/',1)
         where f.member_id=%s and f.kind=%s order by f.saved_at desc,f.cache_key""", (uid, STORY, uid, FILM))
     return [dict(key=key, date=when.astimezone(ZoneInfo("Europe/Stockholm")), name=data["name"],
-                 run_id=run_id, version=version, format_label=FORMATS[data.get("format", "editorial")])
+                 run_id=run_id, version=version, format=data.get("format","editorial"), format_label=FORMATS[data.get("format", "editorial")])
             for key,data,when,run_id,version,source_channels in rows
             if set(data["channels"]) <= channels.keys() and set(source_channels or []) <= channels.keys()]
 

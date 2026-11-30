@@ -93,3 +93,8 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Fam
 .recovery-art { grid-area:1/2; display:flex; align-items:center; justify-content:center; gap:8%; aspect-ratio:1; overflow:hidden; border-radius:50%; background:repeating-radial-gradient(circle at center,transparent 0 12px,#91af7e38 13px 14px),var(--pine); }
 .recovery-art i { width:13%; height:44%; transform:skew(-9deg); background:var(--acid); }
 @media(max-width:640px) { .recovery { grid-template-columns:1fr; } .recovery-art { grid-area:auto; width:6rem; } .recovery-copy { grid-area:auto; } }
+
+.wrapped-players:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.wrapped-players h2{margin:0 0 .5rem}
+.wrapped-players video{display:block;width:100%;aspect-ratio:4/5;background:#161616;border-radius:12px}
+@media(max-width:640px){ .wrapped-players:not([hidden]){grid-template-columns:1fr}}

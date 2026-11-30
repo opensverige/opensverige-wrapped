@@ -93,10 +93,6 @@
 .secondary span{color:#57534b;font-size:.78rem;line-height:1rem}
 .secondary .metric-icon{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);width:clamp(1.2rem,23cqw,3rem);height:auto;aspect-ratio:1;color:#a36542;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 @media(min-width:781px) and (max-width:1000px){.sync-grid .secondary{grid-column:span 3}}
-#production-film:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-#production-film h2{margin:0 0 .5rem}
-#production-film video{display:block;width:100%;aspect-ratio:4/5;background:#161616;border-radius:12px}
-@media(max-width:640px){ #production-film:not([hidden]){grid-template-columns:1fr}}
 </style>
 <section class="sync-sheet">
 <div class="sync-hero"><small>◉ &nbsp; Produktion pågår / 2026</small><h1>Din historia blir <em>film.</em></h1>
@@ -109,7 +105,7 @@
 <li {% if loop.first %}data-active{% endif %}><span>{{ label }}</span><small>{{ 'Pågår' if loop.first else 'Väntar' }}</small></li>{% endfor %}</ol></div>
 <button id="retry-data" hidden>Försök hämta data igen</button><button id="retry-story" type="button" hidden>Fortsätt analysen →</button>
 </div>
-<div class="sync-found" id="production-film" hidden>{% for format,title in [('stats','Ditt år i siffror'),('editorial','Din årsberättelse')] %}<article data-player="{{ format }}" hidden><h2>{{ title }}</h2><video controls playsinline preload="metadata" aria-label="{{ title }}"></video></article>{% endfor %}</div>
+<div class="sync-found wrapped-players" id="production-film" hidden>{% include "film-players.html" %}</div>
 <div class="sync-found"><div class="sync-heading"><h2>Det här har vi hittat hittills</h2><small id="sync-label">Preliminärt</small></div>
 {% include "metric-icons.html" %}
 <div class="sync-grid">
