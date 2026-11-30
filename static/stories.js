@@ -120,7 +120,8 @@ async function openProductionFilm(id) {
       productionStage(index,0,0,'Förbereder '+name);
       yearProgress.textContent='Behåll fliken öppen medan dina filmer skapas.';
       const response=await fetch('/filmer/underlag/'+id+'?view=production&format='+format,{cache:'no-store'});
-      if(!response.ok) throw new Error('Filmunderlaget kunde inte hämtas.');
+      if(response.redirected || response.status===401) throw Object.assign(new Error('Logga in igen för att fortsätta.'),{status:401});
+      if(!response.ok) throw Object.assign(new Error('Filmunderlaget kunde inte hämtas.'),{status:response.status});
       const payload=await response.json();
       if(payload.playback[format]) {
         showFilm(format,payload.playback[format]);
@@ -162,6 +163,13 @@ async function openProductionFilm(id) {
     yearProgress.textContent=error.message;
     const retry=document.querySelector('#retry-story');
     retry.hidden=false;
+    const stage=document.querySelector('.production-stages li[data-active]');
+    if(stage){stage.removeAttribute('data-active');stage.querySelector('small').textContent='Pausad';}
+    if(error.status===401){
+      retry.textContent='Logga in och fortsätt';
+      retry.onclick=()=>location.assign('/login');
+      return;
+    }
     retry.textContent='Fortsätt skapa filmerna';
     retry.onclick=()=>{retry.hidden=true;openProductionFilm(id);};
   }
