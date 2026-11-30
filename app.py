@@ -371,6 +371,7 @@ def data():
                 else:
                     key = str(uuid4())
                     history.enqueue(db, uid, list(channels))
+                    history.save_generated(db, uid, films.DM_KIND, key, {"state": "pending"})
                 return redirect("/mitt-ar?korning=" + key)
             analysis_state = dict(id=key, after=saved[1] if saved else "0",
                                   count=int(saved[2]) if saved else 0)
