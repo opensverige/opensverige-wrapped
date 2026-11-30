@@ -156,6 +156,37 @@ let scanComplete = false;
 const savedAnalysis = {{ analysis_state|tojson }};
 const testView = {{ test_view|tojson }};
 const yearView = {{ year_view|tojson }};
+  const labels = {reaction:'Flest reaktioner',laugh:'Flest 😂 och 🤣',sticker:'Senaste inlägget med klistermärke',pin:'Senaste inlägget som är fäst'};
+  const list = document.querySelector('#post-list');
+function renderHighlights(highlights) {
+  list.replaceChildren();
+  for (const [kind, post] of highlights) {
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = labels[kind];
+    const link = document.createElement('a');
+    link.href = 'https://discord.com/channels/1466847548864987289/' + post.channel + '/' + post.id;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = '#' + channels[post.channel] + ' · ' + post.date;
+    const row=document.createElement('div');
+    const icon=document.createElement('span');
+    icon.className='highlight-icon';
+    icon.setAttribute('aria-hidden','true');
+    icon.textContent={reaction:'♛',laugh:'😂',pin:'📌',sticker:'✦'}[kind];
+    dt.prepend(icon);
+    link.title=link.textContent;
+    dd.append(link);
+    if (kind==='laugh' || kind==='reaction') {
+      const count=document.createElement('span');
+      count.className='highlight-count';
+      count.textContent=post.score+(post.score===1?' reaktion':' reaktioner');
+      dd.append(count);
+    }
+    row.append(dt,dd);
+    list.append(row);
+
+  }
+}
 button.onclick = async () => {
   historyStats=null;
   if(retryData) retryData.hidden=true;
@@ -245,8 +276,6 @@ button.onclick = async () => {
     }
   };
   const writtenEmojis = new Map();
-  const labels = {reaction:'Flest reaktioner',laugh:'Flest 😂 och 🤣',sticker:'Senaste inlägget med klistermärke',pin:'Senaste inlägget som är fäst'};
-  const list = document.querySelector('#post-list');
   const postStatus = document.querySelector('#post-status');
   list.replaceChildren();
   postStatus.textContent = 'Letar i kanalhistoriken …';
@@ -315,33 +344,7 @@ button.onclick = async () => {
               (previous.score === post.score && BigInt(previous.id) >= BigInt(post.id)))) continue;
           highlights.set(kind, {...post, channel});
         }
-        list.replaceChildren();
-        for (const [kind, post] of highlights) {
-          const dt = document.createElement('dt'), dd = document.createElement('dd');
-          dt.textContent = labels[kind];
-          const link = document.createElement('a');
-          link.href = 'https://discord.com/channels/1466847548864987289/' + post.channel + '/' + post.id;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.textContent = '#' + channels[post.channel] + ' · ' + post.date;
-          const row=document.createElement('div');
-          const icon=document.createElement('span');
-          icon.className='highlight-icon';
-          icon.setAttribute('aria-hidden','true');
-          icon.textContent={reaction:'♛',laugh:'😂',pin:'📌',sticker:'✦'}[kind];
-          dt.prepend(icon);
-          link.title=link.textContent;
-          dd.append(link);
-          if (kind==='laugh' || kind==='reaction') {
-            const count=document.createElement('span');
-            count.className='highlight-count';
-            count.textContent=post.score+(post.score===1?' reaktion':' reaktioner');
-            dd.append(count);
-          }
-          row.append(dt,dd);
-          list.append(row);
-
-        }
+        renderHighlights(highlights);
         if (highlights.size) postStatus.textContent = 'Delresultat medan historiken läses.';
         replies += data.replies;
         reactions += data.reactions;
@@ -489,7 +492,7 @@ document.querySelector('#voice').onclick = async function () {
     startYearWhenReady();
   }
 };
-{% if not (year_view and request.args.get('manus')) %}document.querySelector('#voice').click();{% endif %}
+{% if dashboard_stats is not defined and not (year_view and request.args.get('manus')) %}document.querySelector('#voice').click();{% endif %}
 </script><script src="/static/film-input.js"></script><script src="/static/stories.js"></script><script>
 {% if year_view and request.args.get('manus') %}
 async function reopenScript(){
@@ -498,5 +501,8 @@ async function reopenScript(){
   catch(error){yearProgress.textContent=error.message;retryData.hidden=false;retryData.onclick=reopenScript;}
 }
 reopenScript();
+{% elif dashboard_stats is defined %}
+{% include "saved-dashboard.js" %}
+showSavedDashboard({{ dashboard_stats|tojson }});
 {% else %}button.click();{% endif %}
 </script></html>

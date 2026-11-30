@@ -359,7 +359,16 @@ def data():
                                            profile_avatar=discord_avatar(member, GUILD), csrf=form_token(),
                                            saved_films=run_films, players=players, film_stats=snapshot[0] or {},
                                            has_wrapped=True)
-        has_wrapped = bool(saved_films or films.snapshots(db, profile["id"], channels))
+        versions = [] if saved_films else films.snapshots(db, profile["id"], channels)
+        has_wrapped = bool(saved_films or versions)
+        dashboard_stats = None
+        if not year_view and has_wrapped and request.args.get("vy") != "test":
+            run_id = saved_films[0]["run_id"] if saved_films else versions[0]["id"]
+            snapshot = db.execute("""select ((result->'stats') - 'conversation' - 'gollum') #- '{activity,phrases}'
+                from public.osw_generated_results where member_id=%s and kind=%s and cache_key=%s
+                and result->>'done'='true'""", (profile["id"], STORY, run_id)).fetchone()
+            if snapshot and isinstance(snapshot[0], dict) and "messages" in snapshot[0]:
+                dashboard_stats = snapshot[0]
         if year_view and not request.args.get("manus"):
             uid = profile["id"]
             key = request.args.get("korning")
@@ -391,6 +400,11 @@ def data():
                                   count=int(saved[2]) if saved else 0)
     _, catalog, _ = channel_catalog()
     voice_ids = {channel["id"] for channel in catalog if channel["type"] in (2, 13)}
+    if dashboard_stats is not None:
+        return render_template("data.html", dashboard_stats=dashboard_stats, year_view=False,
+                               analysis_state=None, content_access=None, rows=rows, channels=channels,
+                               voice_ids=voice_ids, member=member, profile_avatar=discord_avatar(member, GUILD),
+                               csrf=form_token(), has_wrapped=True)
     content_access = None
     try:
         application = requests.get(f"{API}/applications/@me",
