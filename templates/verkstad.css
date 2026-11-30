@@ -130,3 +130,15 @@ body { --pine: #151515; --rust: #b72c07; --acid: #ffd60a; background: #fbfaf7; c
 #mina-filmer .premiere-cover {position:relative;inset:auto}
 #mina-filmer .playing h2 {display:block}
 #mina-filmer [data-player="editorial"] video,#mina-filmer [data-player="editorial"] .premiere-cover {aspect-ratio:4/5;max-width:19rem;justify-self:center}
+
+/* Let the personalized opening frame serve as the short film's cover. */
+#mina-filmer [data-player="stats"] video,
+#mina-filmer [data-player="stats"] .premiere-cover {
+  aspect-ratio:4/5; width:100%; max-width:19rem; justify-self:center;
+}
+#mina-filmer [data-player="stats"] video {background:#ffd60a}
+#mina-filmer [data-player="stats"] .premiere-cover {background:transparent}
+#mina-filmer [data-player="stats"] .premiere-cover i {
+  top:auto; bottom:1rem; left:1rem; transform:none;
+  background:#171714; color:#ffd60a; border-color:#ffd60a;
+}
