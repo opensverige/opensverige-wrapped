@@ -3,7 +3,7 @@
 <title>Mina filmer · OpenSverige Wrapped</title><link rel="stylesheet" href="/static/site.css">
 </head><body>{% include "site-header.html" %}
 <main class="shell library" id="innehall">
-<h1>{% if library %}Mina <em>filmer.</em>{% else %}Skapa din <em>första film.</em>{% endif %}</h1>
+<h1 class="page-title">{% if library %}Mina <em>filmer.</em>{% else %}Skapa din <em>första film.</em>{% endif %}</h1>
 {% if library %}
 <div class="film-grid">
 {% for film in library %}<article class="library-film" id="film-{{ film.key|replace('/','-') }}">

@@ -49,8 +49,8 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Fam
 .film-stage { padding: clamp(1rem, 2.6vw, 2rem); background: repeating-linear-gradient(135deg, #2c4432 0 1px, transparent 1px 16px), var(--pine); }
 .film-stage video { display: block; width: min(100%, 21rem); aspect-ratio: 4/5; background: #19251b; box-shadow: 0 12px 30px #101e1580; }
 .library { padding-block: clamp(1.5rem, 5vw, 4rem); }
-.library h1 { font-size: clamp(3rem, 6vw, 5.5rem); line-height: 1; letter-spacing: -.065em; margin: 0 0 2rem; }
-.library h1 em { color: var(--rust); font-family: "Instrument Serif", serif; font-weight: normal; }
+.page-title { font-size: clamp(3rem, 6vw, 5.5rem); line-height: 1; letter-spacing: -.065em; margin: 0 0 2rem; }
+.page-title em { color: var(--rust); font-family: "Instrument Serif", serif; font-weight: normal; }
 .library a:not(.primary-action), .film-date a { color: var(--pine); text-underline-offset: .2em; }
 .film-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,18rem),1fr)); gap: 2rem; }
 .library-film { min-width: 0; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
