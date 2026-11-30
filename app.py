@@ -383,7 +383,7 @@ def data():
         content_access = bool(flags & ((1 << 18) | (1 << 19)))
     except (requests.RequestException, KeyError, ValueError):
         pass
-    return render_template("data.html", analysis_state=analysis_state, member=member, has_wrapped=has_wrapped, year_view=year_view, content_access=content_access, rows=rows, channels=channels, voice_ids=voice_ids, csrf=form_token(),
+    return render_template("data.html", profile_avatar=discord_avatar(member, GUILD), analysis_state=analysis_state, member=member, has_wrapped=has_wrapped, year_view=year_view, content_access=content_access, rows=rows, channels=channels, voice_ids=voice_ids, csrf=form_token(),
                            prompts=[("Nominering", RULES), ("Redigering", EDITOR), ("Manusgranskning", SCRIPT_REVIEW), ("Faktagranskning", FACT_CHECK)])
 
 
