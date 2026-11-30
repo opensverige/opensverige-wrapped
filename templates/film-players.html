@@ -2,11 +2,11 @@
 {% set film = players.get(format) if players is defined else none %}
 {% if film or players is undefined %}
 <article id="film-{{ format }}" data-player="{{ format }}"{% if not film %} hidden{% endif %}>
-  {% if film %}<p class="film-summary">{{ 'En snabbfilm med årets siffror.' if format=='stats' else 'Dina byggen, samtal och höjdpunkter.' }}</p>{% endif %}
+  <p class="film-summary">{{ 'En snabbfilm med årets siffror.' if format=='stats' else 'Dina byggen, samtal och höjdpunkter.' }}</p>
   <h2>{{ title }}</h2>
   <video controls playsinline preload="metadata" aria-label="{{ title }}"{% if film %} src="/filmer/{{ film.key }}#t=0.15"{% endif %}></video>
-  {% if film %}<button type="button" class="premiere-cover" aria-label="Spela {{ title }}"><i aria-hidden="true">▶</i></button>{% endif %}
-  {% if film %}<a class="film-download" download href="/filmer/{{ film.key }}?download=1" aria-label="Ladda ned {{ title }} som MP4" title="Ladda ned {{ title }} som MP4"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>{% endif %}
+  <button type="button" class="premiere-cover" aria-label="Spela {{ title }}"><i aria-hidden="true">▶</i></button>
+  <a class="film-download" download {% if film %}href="/filmer/{{ film.key }}?download=1"{% endif %} aria-label="Ladda ned {{ title }} som MP4" title="Ladda ned {{ title }} som MP4"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
 </article>
 {% endif %}
 {% endfor %}

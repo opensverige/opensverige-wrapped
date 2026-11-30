@@ -81,17 +81,8 @@ body { --pine: #151515; --rust: #b72c07; --acid: #ffd60a; background: #fbfaf7; c
 .premiere-program h2,.premiere-program p {margin:0}
 .premiere-program p {font-size:.9rem}
 .premiere-program > div+div {border-left:1px solid var(--rule);padding-left:1rem}
-#mina-filmer .wrapped-players {grid-template-columns:minmax(0,calc(31.04% + .5rem)) minmax(0,1fr);max-width:66.5rem;margin-inline:auto;align-items:start}
-#mina-filmer article video {aspect-ratio:16/9;object-fit:contain}
-#mina-filmer article h2 {left:auto;right:.75rem;background:#ffe48a;color:#171717;z-index:2}
-.premiere-cover {position:absolute;inset:0 0 auto;aspect-ratio:16/9;width:100%;border:0;border-radius:12px;cursor:pointer;color:#def477;background:#223921 url('/static/wrapped-hand.png') bottom right / auto 100% no-repeat;display:flex;align-items:center;text-align:left;padding:5%;font:700 clamp(1rem,2.6vw,2.7rem)/.98 "Familjen Grotesk",sans-serif}
-.premiere-cover b {font-size:2em;letter-spacing:-.07em}
-.premiere-cover i {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;padding:.65rem;color:white;background:#182516aa;font:1.1rem/1 sans-serif}
-#mina-filmer .playing .premiere-cover,#mina-filmer .playing h2 {display:none}
 @media(max-width:700px){
  .premiere-program > div+div {display:none}
- #mina-filmer .wrapped-players {grid-template-columns:minmax(0,1fr)}
- #mina-filmer [data-player="stats"] {width:100%;max-width:21.125rem;justify-self:center}
  .premiere-poster {padding-right:1rem;background-size:55% 48%,cover}
  .premiere-poster .poster-hand {width:38%;right:-4%;height:55%;bottom:auto;top:0}
  .premiere-poster .premiere-intro {max-width:75%}
@@ -102,13 +93,6 @@ body { --pine: #151515; --rust: #b72c07; --acid: #ffd60a; background: #fbfaf7; c
   .premiere-poster .page-title { font-size:clamp(3.5rem,7.5vw,7rem); }
 }
 
-#mina-filmer .film-download {
-  position:absolute; top:.5rem; right:.5rem; z-index:3;
-  display:grid; place-items:center; width:44px; height:44px;
-  border-radius:50%; background:#171717; color:#ffe48a;
-}
-#mina-filmer .film-download:hover { background:#392019; color:white; }
-#mina-filmer article h2 { top:.85rem; right:3.7rem; max-width:calc(100% - 4.25rem); }
 
 .welcome-poster,.premiere-poster {width:100%;margin:0 0 1rem;background-color:var(--workshop-yellow)}
 .welcome-poster {padding:clamp(1.5rem,5vw,5rem);background:var(--workshop-yellow)}
@@ -121,27 +105,5 @@ body { --pine: #151515; --rust: #b72c07; --acid: #ffd60a; background: #fbfaf7; c
 .welcome-steps p {margin:.3rem 0 0}
 .premiere-poster {background:var(--workshop-yellow)}
 .premiere-program {padding:1rem 0}
-#mina-filmer .wrapped-players article {border:6px solid var(--workshop-panel);border-radius:16px;box-shadow:0 0 0 1px var(--rule);background:var(--workshop-panel)}
 @media(max-width:640px){.welcome-steps{grid-template-columns:1fr}.welcome-poster .poster-copy{max-width:90%}.welcome-poster .welcome-intro{max-width:70%}.welcome-poster .poster-hand{width:45%;height:80%}}
 
-#mina-filmer .wrapped-players article {border:1px solid var(--rule);padding:1rem;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.5rem}
-#mina-filmer article h2 {position:static;grid-area:1/1;max-width:none;background:none;color:var(--ink);padding:0;font-size:clamp(1.1rem,2vw,1.55rem)}
-#mina-filmer .film-download {position:static;grid-area:1/2}
-#mina-filmer .film-summary {grid-area:2/1/3/-1;margin:0 0 .5rem}
-#mina-filmer article video,#mina-filmer .premiere-cover {grid-area:3/1/4/-1}
-#mina-filmer .premiere-cover {position:relative;inset:auto}
-#mina-filmer .playing h2 {display:block}
-#mina-filmer [data-player="editorial"] {grid-column:-2/-1}
-
-/* Let the personalized opening frame serve as the short film's cover. */
-#mina-filmer [data-player="stats"] video,
-#mina-filmer [data-player="stats"] .premiere-cover {
-  aspect-ratio:4/5; width:100%; justify-self:center;
-}
-#mina-filmer [data-player="stats"] video {background:#ffd60a}
-#mina-filmer [data-player="stats"] .premiere-cover {background:transparent}
-#mina-filmer [data-player="stats"] .premiere-cover i {
-  top:auto; bottom:1rem; left:1rem; transform:none;
-  background:#171714; color:#ffd60a; border-color:#ffd60a;
-}
-#mina-filmer [data-player="editorial"] .premiere-cover {background:transparent}

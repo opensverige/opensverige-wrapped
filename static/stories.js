@@ -102,7 +102,16 @@ async function openProductionFilm(id) {
   function showFilm(format, url) {
     const card=panel.querySelector('[data-player="'+format+'"]');
     const video=card.querySelector('video');
-    if(video.getAttribute('src')!==url) video.src=url;
+    const source = new URL(url, location.href);
+    source.searchParams.set('download','1');
+    card.querySelector('.film-download').href=source.href;
+    const preview=url+'#t=0.15';
+    if(video.getAttribute('src')!==preview) video.src=preview;
+    card.querySelector('.premiere-cover').onclick=()=>{
+      card.classList.add('playing');
+      video.focus();
+      video.play().catch(()=>card.classList.remove('playing'));
+    };
     card.hidden=false;
     panel.hidden=false;
   }
