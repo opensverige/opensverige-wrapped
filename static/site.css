@@ -122,3 +122,15 @@ body {background:#fbf7ef}
 #share-actions {padding:clamp(1rem,3vw,2rem);background:var(--workshop-panel);border:1px solid var(--rule);border-radius:12px}
 #share-actions textarea{min-height:10rem}
 @media(max-width:640px){#share{grid-template-columns:1fr}}
+
+.member-details .member-panel {background:var(--workshop-panel);border:1px solid var(--rule);border-radius:14px;margin:1rem 0;padding:clamp(1rem,3vw,2rem)}
+.member-panel h2 {margin:0 0 .7rem}
+.member-panel .member-values:not([hidden]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.65rem;margin:1rem 0}
+.member-values > div {background:var(--paper);border-radius:9px;padding:.85rem}
+.member-values dt,.member-values dd {border:0;padding:0;text-align:left}
+.member-values dt {font-size:.85rem}
+.member-values dd {margin:.35rem 0 0;font-weight:650;overflow-wrap:anywhere}
+#voice-results > div:first-child {background:var(--rust);color:white}
+#daily {max-height:22rem;overflow:auto;margin-bottom:1rem}
+.member-panel #wrapped-runs > div {max-height:24rem;overflow:auto}
+.member-panel #wrapped-runs a {display:inline-block;margin:0 .5rem .5rem 0}

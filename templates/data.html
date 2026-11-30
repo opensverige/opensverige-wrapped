@@ -7,18 +7,20 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px so
 #daily summary{cursor:pointer;padding:.55rem 0;border-bottom:1px solid #eee}#daily li{padding:.55rem 0}#daily li div{white-space:pre-wrap;overflow-wrap:anywhere}
 </style><link rel="stylesheet" href="{{ url_for('static',filename='wrapped.css') }}"><link rel="stylesheet" href="/static/site.css">
 {% include "site-header.html" %}<main class="wrapped-data shell" id="innehall">{% include "sync.html" %}
-{% if year_view %}<div hidden>{% else %}<details><summary>Fler uppgifter om ditt år</summary>{% endif %}
-<section><h2>Mina dataversioner</h2>{% if has_wrapped %}<a href="/#mina-filmer">Se mina filmer</a>{% endif %}<p id="story-status" role="status"></p>{% if not year_view %}<button id="retry-story" hidden>Försök igen</button>{% endif %}<div id="wrapped-runs"></div>
-<details><summary>Visa aktuella AI-prompter</summary>{% for name, prompt in prompts %}<h3>{{ name }}</h3><pre class="wrapped-input">{{ prompt }}</pre>{% endfor %}</details></section>
-<section><h2>Din Discord-profil</h2><dl>{% for label,value in rows.items() %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl></section>
-<section><h2>Din aktivitet 2026</h2><p>Din aktivitet i {{ channels|length }} läsbara kanalchattar. Dagar räknas i svensk tid. Textstatistiken gäller kanalchattar utanför trådar och forum. Rösttid mäts från 23 november 2026 och inkluderar skärmdelning. Äldre Statbot-historik är ännu inte importerad.</p><p id="voice-status" role="status">Hämtar röststatistik …</p>
-<div id="voice-results" hidden>
-<dl><dt>Tid i röstkanaler</dt><dd id="voice-total"></dd>
-<dt>Varav skärmdelning</dt><dd id="stream-total"></dd>
-<dt>Registrerade kanalbesök</dt><dd id="visit-total"></dd></dl>
-</div><button id="voice">Uppdatera rösttid</button> <button id="load">Visa senaste sparade data</button><p role="status" id="status"></p><p id="session-help" hidden><a href="/data">Öppna datasidan igen och fortsätt</a></p><dl id="metrics"></dl><details><summary>Egna inlägg per aktiv dag</summary><div id="daily"></div></details></section>
+{% set test_view = not year_view and request.args.get('vy') == 'test' %}
+<div {% if year_view %}hidden{% endif %} class="member-details">
+<section class="member-panel"><h2>I röstkanalerna</h2>
+<p>Rösttiden räknas från 23 november 2026 och inkluderar skärmdelning.</p>
+<p id="voice-status" role="status">Hämtar röststatistik …</p>
+<dl class="member-values" id="voice-results" hidden>{% for id,label in [('voice-total','Total rösttid'),('stream-total','Varav skärmdelning'),('visit-total','Kanalbesök')] %}<div><dt>{{ label }}</dt><dd id="{{ id }}">—</dd></div>{% endfor %}</dl>
+<button id="voice">Uppdatera rösttid</button></section>
+<section class="member-panel"><h2>Dina skrivvanor</h2><dl class="member-values" id="metrics"></dl></section>
+<section class="member-panel"><h2>Läs mina inlägg</h2><p>Välj en dag för att läsa dina sparade inlägg. Datumen visas i svensk tid.</p><div id="daily"></div><button id="load">Visa senaste sparade data</button><p role="status" id="status"></p><p id="session-help" hidden><a href="/data">Logga in igen</a></p></section>
+<section class="member-panel"><h2>{{ 'Mina dataversioner' if test_view else 'Berättelser från ditt år' }}</h2><p id="story-status" role="status"></p>{% if not year_view %}<button id="retry-story" hidden>Försök igen</button>{% endif %}<div id="wrapped-runs"></div>
+{% if test_view %}<details><summary>Visa aktuella AI-prompter</summary>{% for name,prompt in prompts %}<h3>{{ name }}</h3><pre class="wrapped-input">{{ prompt }}</pre>{% endfor %}</details>{% endif %}</section>
+<section class="member-panel"><h2>Din Discord-profil</h2><dl class="member-values">{% for label,value in rows.items() %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl></section>
 <section hidden><h2>Dina citat från året</h2><p>Hitta repliker du återkommer till. Hitta också roliga engångsrepliker med högst en kvarvarande emoji-reaktion. När du trycker skickas återkommande fraser och korta egna inlägg till OpenAI för urval.</p><button id="pick-quotes" hidden>Hitta mina citat</button><p id="phrase-status" role="status"></p><dl id="phrase-list"></dl></section>
-<section><h2>Dina inlägg att återbesöka</h2><p id="post-status">Letar i kanalhistoriken …</p><dl id="post-list"></dl></section><section><h2>Statistik per kanal</h2><div class="channel-scroll" role="region" aria-label="Statistik per kanal" tabindex="0" style="overflow:auto"><table><thead><tr><th>Kanal</th><th>Inlägg</th><th>Dagar</th><th>Egna svar</th><th>Reaktioner</th><th>Chattstatus</th><th>Rösttid</th><th>Skärmdelning</th><th>Röstbesök</th></tr></thead><tbody>{% for id,name in channels.items() %}<tr id="ch-{{ id }}"><th scope="row">#{{ name }}</th><td>—</td><td>—</td><td>—</td><td>—</td><td data-sync="waiting">Väntar</td>{% if id in voice_ids %}<td data-voice="time">…</td><td data-voice="stream">…</td><td data-voice="visits">…</td>{% else %}<td>—</td><td>—</td><td>—</td>{% endif %}</tr>{% endfor %}</tbody></table></div></section>{% if year_view %}</div>{% else %}</details>{% endif %}</main>
+<section hidden><h2>Dina inlägg att återbesöka</h2><p id="post-status">Letar i kanalhistoriken …</p><dl id="post-list"></dl></section><section hidden><h2>Statistik per kanal</h2><div class="channel-scroll" role="region" aria-label="Statistik per kanal" tabindex="0" style="overflow:auto"><table><thead><tr><th>Kanal</th><th>Inlägg</th><th>Dagar</th><th>Egna svar</th><th>Reaktioner</th><th>Chattstatus</th><th>Rösttid</th><th>Skärmdelning</th><th>Röstbesök</th></tr></thead><tbody>{% for id,name in channels.items() %}<tr id="ch-{{ id }}"><th scope="row">#{{ name }}</th><td>—</td><td>—</td><td>—</td><td>—</td><td data-sync="waiting">Väntar</td>{% if id in voice_ids %}<td data-voice="time">…</td><td data-voice="stream">…</td><td data-voice="visits">…</td>{% else %}<td>—</td><td>—</td><td>—</td>{% endif %}</tr>{% endfor %}</tbody></table></div></section></div></main>
 <script>
 document.querySelector('#live-highlights').append(document.querySelector('#post-status'),document.querySelector('#post-list'));
 document.querySelector('#live-channels').append(document.querySelector('table').parentElement);
@@ -111,6 +113,7 @@ function startYearWhenReady() {
 if(retryData) retryData.onclick=()=>document.querySelector(historyStats?'#voice':'#load').click();
 let scanComplete = false;
 const savedAnalysis = {{ analysis_state|tojson }};
+const testView = {{ test_view|tojson }};
 const yearView = {{ year_view|tojson }};
 button.onclick = async () => {
   historyStats=null;
@@ -210,7 +213,6 @@ button.onclick = async () => {
   function renderMetrics() {
     if (!pages && !scanComplete) return;
     const dates=[...days.keys()].sort();
-    const peak=Math.max(0,...months.values());
     let streak=0,longest=0,previous=0;
     for(const date of dates){
       const day=Date.parse(date)/86400000;
@@ -218,7 +220,6 @@ button.onclick = async () => {
       previous=day;
       longest=Math.max(longest,streak);
     }
-    const count = Object.values(totals).reduce((sum, value) => sum + value, 0);
     const weekdayCounts = new Map();
     const weekday = new Intl.DateTimeFormat('sv-SE', {weekday:'long', timeZone:'UTC'});
     for (const [date, value] of days) {
@@ -230,23 +231,10 @@ button.onclick = async () => {
       return entries.filter(([, value]) => value === highest)
         .map(([label]) => label + ' (' + highest + ')').join(', ') || '—';
     }
-    const rows=[['Egna inlägg',Object.values(totals).reduce((a,b)=>a+b,0)],['Aktiva dagar',dates.length],['Längsta svit i dagar',longest],['Första aktiva dag',dates[0]],['Senaste aktiva dag',dates.at(-1)],['Flest inlägg under en månad',[...months].filter(([,n])=>n===peak).map(([m])=>m+' ('+peak+')').join(', ')],['Egna direkta svar',replies],['Kvarvarande reaktioner på dina inlägg',reactions]];
-    rows.push(
-      ['Kanaler du skrev i', Object.keys(totals).length],
-      ['Månader du skrev i', months.size],
+    const rows=[
       ['Flest inlägg på en dag', leaders([...days])],
-      ['Veckodag med flest inlägg', leaders([...weekdayCounts])],
-      ['Inlägg per aktiv dag', days.size ? (count / days.size).toLocaleString('sv-SE',{maximumFractionDigits:1}) : '—'],
-      ['Andel egna inlägg som var direkta svar', count ? (replies / count).toLocaleString('sv-SE',{style:'percent'}) : '—']
-    );
-    rows.unshift(
-      ['Kanal med flest egna inlägg', leaders(Object.entries(totals).map(([id,n]) => ['#'+channels[id],n]))],
-      ['Mest använda emoji i dina egna inlägg', {{ content_access|tojson }} === false
-        ? 'Kan inte avgöras · boten saknar Message Content Intent'
-        : writtenEmojis.size
-        ? leaders([...writtenEmojis].map(([key,n]) => [key.split('·')[0],n]))
-        : 'Ingen emoji hittad i den lästa texten']
-    );
+      ['Veckodag med flest inlägg', leaders([...weekdayCounts])]
+    ];
     for (const phrase of ['god morgon', 'bygg skiten']) {
       rows.push(['Antal ”' + phrase + '” i dina inlägg',
         {{ content_access|tojson }} === true ? (phrases.get(phrase) || 0) : 'Kunde inte verifiera textåtkomst']);
@@ -254,7 +242,7 @@ button.onclick = async () => {
     metrics.replaceChildren();
     for(const [label,value] of rows){
       const dt=document.createElement('dt'),dd=document.createElement('dd');
-      dt.textContent=label;dd.textContent=value??'—';metrics.append(dt,dd);
+      dt.textContent=label;dd.textContent=value??'—';const item=document.createElement('div');item.append(dt,dd);metrics.append(item);
     }
     return {longestStreak:longest,firstDay:dates[0],lastDay:dates.at(-1),weekdays:Object.fromEntries(weekdayCounts)};
   }
@@ -380,6 +368,7 @@ button.onclick = async () => {
     for (const [date, count] of [...days].sort(([a],[b]) => a.localeCompare(b))) {
       daily.append(dayDetails(date, count));
     }
+    if (!days.size) daily.textContent='Inga sparade inlägg ännu.';
     scanComplete = finished === channelCount && failed === 0;
     renderMetrics();
     renderPhrases(scanComplete);

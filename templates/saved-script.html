@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="/static/wrapped.css"><link rel="stylesheet" href="/static/site.css">
 </head><body>{% include "site-header.html" %}<main class="shell library" id="innehall">
 <h1 class="page-title">{% set words = format_label.rsplit(' ', 1) %}{{ words[0] }} <em>{{ words[-1] }}.</em></h1>
-<p><a href="/data#underlag-{{ run_id }}">Dataversion {{ version }}</a></p>
+<p><a href="/data?vy=test#underlag-{{ run_id }}">Dataversion {{ version }}</a></p>
 <section class="year-panel"><div id="year-preview"></div>{% include "film-actions.html" %}</section>
 </main><script src="/static/film-input.js"></script><script src="/static/year-player.js"></script>
 <script>const input = {% if payload.stats is defined %}{{ payload.stats|tojson }}{% else %}filmInput({{ payload.run|tojson }}, {{ payload.channels|tojson }}){% endif %};

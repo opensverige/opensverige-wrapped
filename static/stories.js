@@ -6,23 +6,25 @@ async function loadRuns() {
   if (!response.ok) throw new Error('Historiken kunde inte läsas.');
   const {runs} = await response.json();
   runsList.replaceChildren();
-  if (!runs.length) runsList.textContent = 'Inga sparade versioner ännu.';
-  for (const run of runs) {
-    const details=document.createElement('details');
-    details.id='underlag-'+run.id;
-    const summary=document.createElement('summary');
-    summary.textContent='Dataversion '+run.version+' · '+new Date(run.time).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm'})+' · '+run.count+' inlägg';
-    details.append(summary);
-    const filmsLink=document.createElement('a');
-    filmsLink.href='/filmer/underlag/'+run.id;
-    filmsLink.textContent='Filmunderlag för dataversion '+run.version;
-    details.append(filmsLink);
-    const input=document.createElement('details'), label=document.createElement('summary'), json=document.createElement('pre');
-    label.textContent='Visa filmens input (JSON)';
-    json.className='wrapped-input';
-    input.ontoggle=()=>{ if(input.open) json.textContent=JSON.stringify(filmInput(run, channels),null,2); };
-    input.append(label,json);
-    details.append(input);
+  if (!runs.length) runsList.textContent = 'Inga sparade berättelser ännu.';
+  for (const run of (testView ? runs : runs.slice(0,1))) {
+    const details=document.createElement(testView ? 'details' : 'div');
+    if(testView){
+      details.id='underlag-'+run.id;
+      const summary=document.createElement('summary');
+      summary.textContent='Dataversion '+run.version+' · '+new Date(run.time).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm'})+' · '+run.count+' inlägg';
+      details.append(summary);
+      const filmsLink=document.createElement('a');
+      filmsLink.href='/filmer/underlag/'+run.id;
+      filmsLink.textContent='Filmunderlag för dataversion '+run.version;
+      details.append(filmsLink);
+      const input=document.createElement('details'), label=document.createElement('summary'), json=document.createElement('pre');
+      label.textContent='Visa filmens input (JSON)';
+      json.className='wrapped-input';
+      input.ontoggle=()=>{ if(input.open) json.textContent=JSON.stringify(filmInput(run, channels),null,2); };
+      input.append(label,json);
+      details.append(input);
+    }
     if (!run.stories.length) details.append('Underlaget gav inga säkra berättelser.');
     for (const story of run.stories) {
       const title=document.createElement('h3'), body=document.createElement('p');
