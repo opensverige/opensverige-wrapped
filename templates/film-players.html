@@ -1,7 +1,7 @@
 {% for format,title in [('stats','Ditt år i siffror'),('editorial','Din årsberättelse')] %}
 {% set film = players.get(format) if players is defined else none %}
 {% if film or players is undefined %}
-<article data-player="{{ format }}"{% if not film %} hidden{% endif %}>
+<article id="film-{{ format }}" data-player="{{ format }}"{% if not film %} hidden{% endif %}>
   <h2>{{ title }}</h2>
   <video controls playsinline preload="metadata" aria-label="{{ title }}"{% if film %} src="/filmer/{{ film.key }}"{% endif %}></video>
   {% if film %}<a class="primary-action" download href="/filmer/{{ film.key }}?download=1" aria-label="Ladda ned {{ title }} som MP4">Ladda ned MP4 <span aria-hidden="true">↓</span></a>{% endif %}

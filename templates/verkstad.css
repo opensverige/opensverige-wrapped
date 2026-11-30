@@ -55,3 +55,15 @@ body { --pine: #151515; --rust: #b72c07; --acid: #ffd60a; background: #fbfaf7; c
   .poster-hand { width: 54%; right: -8%; opacity: .65; mask-image: linear-gradient(to right,transparent,#000 80%); }
   .poster-copy .page-title { position:relative; max-width:86%; }
 }
+
+.premiere-poster {
+  min-height: clamp(23rem, 40vw, 35rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.premiere-poster .page-title em { display: block; }
+.premiere-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: clamp(1.5rem, 4vw, 3rem); }
+.premiere-actions .primary-action { margin-top: 0; }
+.premiere-actions .primary-action span { color: inherit; }
+.wrapped-players article { scroll-margin-top: 1rem; }

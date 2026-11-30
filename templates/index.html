@@ -38,6 +38,11 @@
       <img class="poster-hand" src="{{ url_for('static',filename='wrapped-hand.png') }}" width="1024" height="1024" alt="">
       <p>Premiär för {{ latest.name }}</p>
       <h1 class="page-title" id="latest-title">Ditt år <em>på film.</em></h1>
+      <nav class="premiere-actions" aria-label="Gå till en film">
+        {% for format,title in [('stats','Ditt år i siffror'),('editorial','Din årsberättelse')] %}
+          {% if format in players %}<a class="primary-action" href="#film-{{ format }}">{{ title }} <span aria-hidden="true">↓</span></a>{% endif %}
+        {% endfor %}
+      </nav>
     </div>
     <div class="wrapped-players">
       
