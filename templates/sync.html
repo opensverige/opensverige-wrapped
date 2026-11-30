@@ -95,15 +95,15 @@
 @media(min-width:781px) and (max-width:1000px){.sync-grid .secondary{grid-column:span 3}}
 @media(max-width:640px){.sync-heading:has(.page-title){flex-wrap:wrap;margin-bottom:1rem}.sync-heading .page-title{margin-bottom:0}}
 
-.production-overview{display:grid;grid-template-columns:minmax(0,2fr) minmax(16rem,1fr);gap:1rem}
+.production-overview{display:block}
 .production-overview .sync-hero{padding:clamp(1.4rem,3vw,2.8rem);background-color:var(--workshop-yellow);background-image:linear-gradient(90deg,var(--workshop-yellow) 48%,transparent 83%),url("/static/wrapped-hand.png");background-position:center,right bottom;background-size:cover,auto 95%}
-.production-overview .production-monitor{max-width:76%;margin-top:1.5rem}
-.production-overview .production-stages{max-width:none;display:grid;align-content:space-evenly;padding:1rem;background:var(--workshop-panel);border:1px solid var(--rule);border-radius:14px}
+.production-overview .production-monitor,.production-overview .production-stages{width:min(100%,34rem);box-sizing:border-box}.production-overview .production-monitor{margin-top:1.5rem}
+.production-overview .production-stages{margin:.65rem 0 0;padding:0;background:transparent;border:0}
 .sync-sheet .script-note{background-color:var(--workshop-yellow);background-image:url("/static/manus-filmremsa.svg");background-repeat:no-repeat;background-position:right bottom;background-size:auto 90%;padding-right:26%}
 .sync-sheet .script-note::after{content:none}
 @media(min-width:781px){.sync-grid .sync-card.secondary{grid-column:span 3}}
 .sync-sheet .sync-card.secondary{background:var(--workshop-panel);border:1px solid var(--rule)}
-@media(max-width:780px){.production-overview{grid-template-columns:1fr}.production-overview .production-monitor{max-width:none}.production-overview .sync-hero{background-size:cover,auto 65%;background-position:center,right top}.sync-sheet .script-note{padding-right:23%}}
+@media(max-width:780px){.production-overview{grid-template-columns:1fr}.production-overview .production-monitor{max-width:none}.production-overview .sync-hero{background-image:linear-gradient(90deg,var(--workshop-yellow) 30%,transparent 95%),url("/static/wrapped-hand.png");background-size:cover,auto 12rem;background-position:center,right top}.sync-sheet .script-note{padding-right:23%}}
 .extra-cards:not([hidden]){display:contents}
 .data-tools{margin:1rem 0}.data-tools p:empty{display:none}
 </style>
@@ -115,9 +115,9 @@
 <strong id="sync-count">Läser kanaler …</strong>
 <progress id="sync-bar" aria-label="Produktionssteg"></progress>
 <p id="year-progress" role="status">Utforskar din Discord-historik …</p></div>
-<button id="retry-data" hidden>Försök hämta data igen</button><button id="retry-story" type="button" hidden>Fortsätt analysen →</button></div>
+<button id="retry-data" hidden>Försök hämta data igen</button><button id="retry-story" type="button" hidden>Fortsätt analysen →</button>
 <ol class="production-stages">{% for label in ['Samlar in ditt år','Analyserar dina inlägg','Väljer höjdpunkter och skriver manus','Skapar Ditt år i siffror','Skapar Din årsberättelse'] %}
-<li {% if loop.first %}data-active{% endif %}><span>{{ label }}</span><small>{{ 'Pågår' if loop.first else 'Väntar' }}</small></li>{% endfor %}</ol></div>
+<li {% if loop.first %}data-active{% endif %}><span>{{ label }}</span><small>{{ 'Pågår' if loop.first else 'Väntar' }}</small></li>{% endfor %}</ol></div></div>
 <div class="sync-found wrapped-players" id="production-film" hidden>{% include "film-players.html" %}</div>
 {% endif %}
 <div class="sync-found"><div class="sync-heading">{% if year_view %}<h2>Det här har vi hittat hittills</h2>{% else %}<h1 class="page-title">Min data i <em>OpenSverige.</em></h1>{% endif %}<small id="sync-label" role="status">{{ "Preliminärt" if year_view else "Läser sparade data" }}</small></div>
