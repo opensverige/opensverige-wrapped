@@ -9,10 +9,8 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px so
 #scan-toast span{font-size:.9rem}
 #daily summary{cursor:pointer;padding:.55rem 0;border-bottom:1px solid #eee}#daily li{padding:.55rem 0}#daily li div{white-space:pre-wrap;overflow-wrap:anywhere}
 </style><link rel="stylesheet" href="{{ url_for('static',filename='wrapped.css') }}"><link rel="stylesheet" href="/static/site.css">
-{% include "site-header.html" %}<main class="wrapped-data shell" id="innehall">{% if year_view %}
-{% include "sync.html" %}
-<div hidden>
-{% else %}<h1 class="brand-title">Mina data i <em>OpenSverige.</em></h1>{% include "wrapped-band.html" %}{% endif %}
+{% include "site-header.html" %}<main class="wrapped-data shell" id="innehall">{% include "sync.html" %}
+{% if year_view %}<div hidden>{% else %}<details><summary>Fler uppgifter om ditt år</summary>{% endif %}
 <section><h2>Mina dataversioner</h2>{% if has_wrapped %}<a href="/filmer">Se mina filmer och jämför underlag</a>{% endif %}<p id="story-status" role="status"></p>{% if not year_view %}<button id="retry-story" hidden>Försök igen</button>{% endif %}<div id="wrapped-runs"></div>
 <details><summary>Visa aktuella AI-prompter</summary>{% for name, prompt in prompts %}<h3>{{ name }}</h3><pre class="wrapped-input">{{ prompt }}</pre>{% endfor %}</details></section>
 <section><h2>Din Discord-profil</h2><dl>{% for label,value in rows.items() %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl></section>
@@ -23,13 +21,11 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px so
 <dt>Registrerade kanalbesök</dt><dd id="visit-total"></dd></dl>
 </div><button id="voice">Uppdatera rösttid</button> <button id="load">Visa senaste sparade data</button><p role="status" id="status"></p><p id="session-help" hidden><a href="/data">Öppna datasidan igen och fortsätt</a></p><dl id="metrics"></dl><details><summary>Egna inlägg per aktiv dag</summary><div id="daily"></div></details></section>
 <section hidden><h2>Dina citat från året</h2><p>Hitta repliker du återkommer till. Hitta också roliga engångsrepliker med högst en kvarvarande emoji-reaktion. När du trycker skickas återkommande fraser och korta egna inlägg till OpenAI för urval.</p><button id="pick-quotes" hidden>Hitta mina citat</button><p id="phrase-status" role="status"></p><dl id="phrase-list"></dl></section>
-<section><h2>Dina inlägg att återbesöka</h2><p id="post-status">Letar i kanalhistoriken …</p><dl id="post-list"></dl></section><section><h2>Statistik per kanal</h2><div class="channel-scroll" role="region" aria-label="Statistik per kanal" tabindex="0" style="overflow:auto"><table><thead><tr><th>Kanal</th><th>Inlägg</th><th>Dagar</th><th>Egna svar</th><th>Reaktioner</th><th>Chattstatus</th><th>Rösttid</th><th>Skärmdelning</th><th>Röstbesök</th></tr></thead><tbody>{% for id,name in channels.items() %}<tr id="ch-{{ id }}"><th scope="row">#{{ name }}</th><td>—</td><td>—</td><td>—</td><td>—</td><td data-sync="waiting">Väntar</td>{% if id in voice_ids %}<td data-voice="time">…</td><td data-voice="stream">…</td><td data-voice="visits">…</td>{% else %}<td>—</td><td>—</td><td>—</td>{% endif %}</tr>{% endfor %}</tbody></table></div></section>{% if year_view %}</div>{% endif %}</main>
+<section><h2>Dina inlägg att återbesöka</h2><p id="post-status">Letar i kanalhistoriken …</p><dl id="post-list"></dl></section><section><h2>Statistik per kanal</h2><div class="channel-scroll" role="region" aria-label="Statistik per kanal" tabindex="0" style="overflow:auto"><table><thead><tr><th>Kanal</th><th>Inlägg</th><th>Dagar</th><th>Egna svar</th><th>Reaktioner</th><th>Chattstatus</th><th>Rösttid</th><th>Skärmdelning</th><th>Röstbesök</th></tr></thead><tbody>{% for id,name in channels.items() %}<tr id="ch-{{ id }}"><th scope="row">#{{ name }}</th><td>—</td><td>—</td><td>—</td><td>—</td><td data-sync="waiting">Väntar</td>{% if id in voice_ids %}<td data-voice="time">…</td><td data-voice="stream">…</td><td data-voice="visits">…</td>{% else %}<td>—</td><td>—</td><td>—</td>{% endif %}</tr>{% endfor %}</tbody></table></div></section>{% if year_view %}</div>{% else %}</details>{% endif %}</main>
 <aside id="scan-toast" aria-hidden="true" hidden><strong></strong><span></span></aside>
 <script>
-{% if year_view %}
 document.querySelector('#live-highlights').append(document.querySelector('#post-status'),document.querySelector('#post-list'));
 document.querySelector('#live-channels').append(document.querySelector('table').parentElement);
-{% endif %}
 const channelStatus = {reading:"Läser sparad statistik",done:"Synkad",retry:"Försöker igen",active:"Synkar",missing:"Ej insamlad"};
 const channels = {{ channels|tojson }};
 const csrf = {{ csrf|tojson }};
@@ -315,29 +311,23 @@ button.onclick = async () => {
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
           link.textContent = '#' + channels[post.channel] + ' · ' + post.date;
-          if (yearView) {
-            const row=document.createElement('div');
-            const icon=document.createElement('span');
-            icon.className='highlight-icon';
-            icon.setAttribute('aria-hidden','true');
-            icon.textContent={reaction:'♛',laugh:'😂',pin:'📌',sticker:'✦'}[kind];
-            dt.prepend(icon);
-            link.title=link.textContent;
-            dd.append(link);
-            if (kind==='laugh' || kind==='reaction') {
-              const count=document.createElement('span');
-              count.className='highlight-count';
-              count.textContent=post.score+(post.score===1?' reaktion':' reaktioner');
-              dd.append(count);
-            }
-            row.append(dt,dd);
-            list.append(row);
-            continue;
-          }
+          const row=document.createElement('div');
+          const icon=document.createElement('span');
+          icon.className='highlight-icon';
+          icon.setAttribute('aria-hidden','true');
+          icon.textContent={reaction:'♛',laugh:'😂',pin:'📌',sticker:'✦'}[kind];
+          dt.prepend(icon);
+          link.title=link.textContent;
           dd.append(link);
-          if (kind === 'laugh' || kind === 'reaction') dd.append(' · ' + post.score + ' reaktioner');
-          if (!yearView && post.emoji.length) dd.append(' (' + post.emoji.map(([e,n])=>e+' × '+n).join(', ') + ')');
-          list.append(dt,dd);
+          if (kind==='laugh' || kind==='reaction') {
+            const count=document.createElement('span');
+            count.className='highlight-count';
+            count.textContent=post.score+(post.score===1?' reaktion':' reaktioner');
+            dd.append(count);
+          }
+          row.append(dt,dd);
+          list.append(row);
+
         }
         if (highlights.size) postStatus.textContent = 'Delresultat medan historiken läses.';
         replies += data.replies;
@@ -372,7 +362,7 @@ button.onclick = async () => {
           for (let i=1;i<=4;i++) state.cells[i].textContent='0';
         }
       }
-      if (yearView) {
+      {
         const top = entries => entries.sort((a,b) => b[1]-a[1])[0];
         const channel = top(Object.entries(totals));
         const emoji = top([...writtenEmojis]);
@@ -389,7 +379,7 @@ button.onclick = async () => {
           emoji: emoji?.[0].split('·')[0], uses: emoji?.[1],
           days: days.size, reactions
         }, !snapshot.more && finished === channelCount);
-      } else renderMetrics();
+      }
       if (!snapshot.more && (!yearView || finished === channelCount)) break;
       if (snapshot.more) showScanStatus('Läser sparad statistik', 'Hämtar dina resultat från databasen …');
       else showScanStatus('Synkar i bakgrunden', finished+' av '+channelCount+' kanaler klara. Du kan stänga sidan.');

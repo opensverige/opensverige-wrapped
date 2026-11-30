@@ -95,6 +95,7 @@
 @media(min-width:781px) and (max-width:1000px){.sync-grid .secondary{grid-column:span 3}}
 </style>
 <section class="sync-sheet">
+{% if year_view %}
 <div class="sync-hero"><small>◉ &nbsp; Produktion pågår / 2026</small><h1>Din historia blir <em>film.</em></h1>
 <p>Vi går igenom ditt år i OpenSverige för att skapa din personliga årsfilm.</p>
 <div class="production-layout"><div class="production-monitor"><small id="stage-name">Samlar in ditt år</small>
@@ -106,7 +107,8 @@
 <button id="retry-data" hidden>Försök hämta data igen</button><button id="retry-story" type="button" hidden>Fortsätt analysen →</button>
 </div>
 <div class="sync-found wrapped-players" id="production-film" hidden>{% include "film-players.html" %}</div>
-<div class="sync-found"><div class="sync-heading"><h2>Det här har vi hittat hittills</h2><small id="sync-label">Preliminärt</small></div>
+{% endif %}
+<div class="sync-found"><div class="sync-heading">{% if year_view %}<h2>Det här har vi hittat hittills</h2>{% else %}<h1>Mina data i OpenSverige</h1>{% endif %}<small id="sync-label">{{ "Preliminärt" if year_view else "Läser sparade data" }}</small></div>
 {% include "metric-icons.html" %}
 <div class="sync-grid">
 {% for key,label,caption,style in [('messages','Du hade saker att säga.','Meddelanden i kanalchattarna.',''),('channel','Din hemmaplan','','sync-channel'),('emoji','Din signatur','','sync-emoji'),('days','Aktiva dagar','',''),('reactions','Reaktioner','På dina inlägg',''),('streak','Längsta svit','dagar i följd',''),('first','Första inlägg','',''),('last','Senaste inlägg','',''),('month','Toppmånad','',''),('replies','Direkta svar','',''),('rooms','Aktiva kanaler','',''),('months','Aktiva månader','',''),('average','Dagssnitt','Inlägg / aktiv dag',''),('share','Andel svar','','')] %}
@@ -132,13 +134,15 @@ function productionStage(index, count, total, label) {
 }
 function updateDiscoveries(done,total,data,complete) {
   const bar=document.querySelector('#sync-bar');
-  bar.max=total || 1;
-  bar.value=total ? done : Number(complete);
-  document.querySelector('#sync-count').textContent=done+' / '+total+' kanaler';
-  document.querySelector('#sync-label').textContent=complete?'Discord-synk klar':'Preliminärt';
+  if (bar) {
+    bar.max=total || 1;
+    bar.value=total ? done : Number(complete);
+    document.querySelector('#sync-count').textContent=done+' / '+total+' kanaler';
+  }
+  document.querySelector('#sync-label').textContent=yearView ? (complete?'Discord-synk klar':'Preliminärt') : 'Sparade data';
   const wait=document.querySelector('#sync-wait');
   wait.hidden=!!data.messages;
-  if (!wait.hidden) wait.textContent=complete?'Inga egna inlägg hittades i årets läsbara kanalchattar.':'Dina första upptäckter dyker upp här när vi hittar dem.';
+  if (!wait.hidden) wait.textContent=complete?'Inga egna inlägg hittades i årets läsbara kanalchattar.':yearView?'Dina första upptäckter dyker upp här när vi hittar dem.':'Inga sparade inlägg ännu.';
   for (const field of document.querySelectorAll('.sync-card strong[id]')) {
     const key=field.id.slice(6);
     const value=data[key], card=field.parentElement;
