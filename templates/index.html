@@ -38,30 +38,34 @@
       <img class="poster-hand" src="{{ url_for('static',filename='wrapped-hand.png') }}" width="1024" height="1024" alt="">
       <p>Premiär för {{ latest.name }}</p>
       <h1 class="page-title" id="latest-title">Ditt år <em>på film.</em></h1>
-      <nav class="premiere-actions" aria-label="Gå till en film">
-        {% for format,title in [('stats','Ditt år i siffror'),('editorial','Din årsberättelse')] %}
-          {% if format in players %}<a class="primary-action" href="#film-{{ format }}">{{ title }} <span aria-hidden="true">↓</span></a>{% endif %}
-        {% endfor %}
+      <p class="premiere-intro">En personlig årsfilm om dina samtal, byggen och ögonblick i OpenSverige under 2026.</p>
+      <nav class="premiere-actions" aria-label="Dina filmer">
+        <a class="primary-action" data-play href="#film-{{ 'editorial' if 'editorial' in players else 'stats' }}"><span aria-hidden="true">▶</span> Spela upp din film</a>
+        <a class="primary-action premiere-data" href="/data">Ditt år i siffror ↗</a>
       </nav>
     </div>
+    <div class="premiere-program">
+      <div><h2>{{ 'Din film i två format' if players|length > 1 else 'Din film' }}</h2><p>Se din Wrapped direkt här eller ladda ner den för att dela.</p></div>
+      <div><strong>Din historia, i filmformat</strong><p>Höjdpunkter, insikter och lite nostalgi.</p></div>
+      <div><strong>Redo att delas</strong><p>Ladda ner och sprid i communityt.</p></div>
+    </div>
     <div class="wrapped-players">
-      
       {% include "film-players.html" %}
     </div>
   </section>
     <script>
-      // Show the cover after its entrance animation. Play the full intro on first playback.
-      for (const film of document.querySelectorAll('#mina-filmer video')) {
-      function showCover() {
-        if (!film.paused || film.currentTime || !Number.isFinite(film.duration)) return;
-        const coverTime = Math.min(1.4, film.duration / 2);
-        film.currentTime = coverTime;
-        film.addEventListener('play', () => {
-          if (Math.abs(film.currentTime - coverTime) < .15) film.currentTime = 0;
-        }, {once: true});
+      const premiere = document.querySelector('#mina-filmer');
+      function playFilm(card) {
+        const video = card.querySelector('video');
+        card.classList.add('playing');
+        video.focus();
+        video.play().catch(() => video.focus());
       }
-      if (film.readyState >= 1) showCover();
-      else film.addEventListener('loadedmetadata', showCover, {once: true});
+      premiere.querySelector('[data-play]').addEventListener('click', event => {
+        playFilm(premiere.querySelector(event.currentTarget.hash));
+      });
+      for (const cover of premiere.querySelectorAll('.premiere-cover')) {
+        cover.addEventListener('click', () => playFilm(cover.closest('article')));
       }
     </script>
 {% else %}
