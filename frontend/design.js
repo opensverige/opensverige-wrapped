@@ -1,4 +1,7 @@
+import {nextWorld} from './workshop-objects';
+import {chooseMotion} from './workshop-gesture';
 import {workshopScenes} from './workshop-stats';
+import {validPlan,defaultPlan} from './motion-plan';
 export const fps = 20;
 const statsCut = index => Math.round(index * 8 * 60 / 122 * fps);
 // The mastered excerpt spans the opening and five figures, ending in a two-second fade.
@@ -38,11 +41,19 @@ export function buildScenes(stats) {
   const add = (title,value,detail='',source='',kind='stat') => scenes.push({title,value,detail,source,kind});
   const stories = stats.stories || [];
   const ordered = stories.slice(0,12).sort((a,b)=>(a.date || '').localeCompare(b.date || ''));
+  const motionHistory=[];
+  const worlds=[];
   for (const item of ordered) {
     const channel=item.channel?.replace(/^[^\p{L}\p{N}_]+|[^\p{L}\p{N}_-]+$/gu,'');
     add(labels[item.kind] || 'Ur året',item.kind==='quote'?'”'+item.story+'”':item.title,
       item.kind==='quote'?'':item.story,[item.date,channel && '#'+channel].filter(Boolean).join('   /   '),item.kind);
-    scenes.at(-1).storyIndex=stories.indexOf(item);
+    const scene=scenes.at(-1);
+    scene.motion=validPlan(item.visual) && motionHistory.length % 3 === 1 ? null : chooseMotion(scene.kind,motionHistory);
+    motionHistory.push(scene.motion);
+    scene.world=nextWorld(item.kind,worlds);
+    worlds.push(scene.world);
+    scene.storyIndex=stories.indexOf(item);
+    scene.visual=validPlan(item.visual)?item.visual:defaultPlan(scene);
   }
   const facts = [];
   function fact(score,...scene) { facts.push({score,scene}); }
@@ -63,7 +74,7 @@ export function buildScenes(stats) {
   if (!ordered.length) {
     for (const {scene} of facts.sort((a,b)=>b.score-a.score).slice(0,4)) add(...scene);
   }
-  scenes[0].detail='Din årsberättelse.';
+  scenes[0].detail=ordered.length?'Vi spolar tillbaka till ögonblicken i din Discord.':'Vi spolar tillbaka till ditt år i OpenSverige.';
   add('OpenSverige / 2026',stats.name,'Vilket år.');
   let start=0;
   const timed=scenes.map((scene,i)=>{

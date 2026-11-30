@@ -13,14 +13,14 @@ function YearCard({stats,scenes}) {
   return <>{musicSections(totalFrames(scenes),stats.format).map(part=><Sequence key={part.start} from={part.start} durationInFrames={part.frames} layout="none">
     <Html5Audio src={soundtrack(stats.format)} trimBefore={part.from}/>
   </Sequence>)}<svg viewBox={'0 0 '+filmSize(stats.format).join(' ')} width="100%" height="100%" xmlSpace="preserve" role="img" aria-label={stats.name+' · Wrapped 2026'}>
-    <defs><clipPath id="wrapped-avatar-circle" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>
-    {motionFrame(stats,scenes,frame).map(({elements,scale,y,opacity,radius},layer)=><React.Fragment key={layer}>
+    <defs><clipPath id="wrapped-film-cell"><rect width="1280" height="720"/></clipPath><clipPath id="wrapped-avatar-circle" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>
+    {motionFrame(stats,scenes,frame).map(({elements,scale,x=0,y,opacity,radius,cropCell},layer)=><React.Fragment key={layer}>
       {radius!==null && <defs><clipPath id="year-iris"><circle cx="660" cy="530" r={radius}/></clipPath></defs>}
       <g opacity={opacity} clipPath={radius!==null?'url(#year-iris)':undefined}>
-        <g transform={`translate(${540*(1-scale)} ${675*(1-scale)+y}) scale(${scale})`}>
-          {elements.map(({tag:Shape,props,value},i)=>Shape==='image'
+        <g transform={`translate(${x+540*(1-scale)} ${675*(1-scale)+y}) scale(${scale})`}>
+          <g clipPath={cropCell?'url(#wrapped-film-cell)':undefined}>{elements.map(({tag:Shape,props,value},i)=>Shape==='image'
             ? <image key={i+props.href} {...props} onError={event=>event.currentTarget.style.visibility='hidden'}/>
-            : <Shape key={i} {...props}>{value}</Shape>)}
+            : <Shape key={i} {...props}>{value}</Shape>)}</g>
         </g>
       </g>
     </React.Fragment>)}
@@ -138,7 +138,7 @@ async function playYear(stats) {
         else downloadVideo();
       };
       worker.onerror = () => finish('Kunde inte skapa videon. Försök igen.');
-      worker.postMessage(stats);
+      worker.postMessage({stats,scenes});
     } catch {
       finish('Webbläsaren kunde inte starta videoexporten.');
     }

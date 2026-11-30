@@ -22,8 +22,9 @@ function draw(ctx,layer,images) {
   if(layer.radius!==null) {
     ctx.beginPath();ctx.arc(660,530,layer.radius,0,Math.PI*2);ctx.clip();
   }
-  ctx.translate(540*(1-layer.scale),675*(1-layer.scale)+layer.y);
+  ctx.translate((layer.x || 0)+540*(1-layer.scale),675*(1-layer.scale)+layer.y);
   ctx.scale(layer.scale,layer.scale);
+  if(layer.cropCell){ctx.beginPath();ctx.rect(0,0,1280,720);ctx.clip();}
   for(const {tag,props:p,value} of layer.elements) {
     if(tag==='image') {
       if(p.clipPath===avatarClip) {

@@ -1,4 +1,4 @@
-import {hand, profileAvatar} from './brand';
+import {hand, profileAvatar, sceneSignature} from './brand';
 
 const yellow='#FFD60A', ink='#171714', rust='#AD3915', paper='#FFF8E9';
 const fmt=value=>value.toLocaleString('sv-SE');
@@ -29,7 +29,33 @@ export function workshopScenes(s,fps) {
 
 let measure;
 export function workshopFrame(stats,scenes,frame,fps) {
-  const index=scenes.findLastIndex(s=>s.start<=frame), s=scenes[index], t=(frame-s.start)/fps;
+  const index=scenes.findLastIndex(s=>s.start<=frame);
+  const current=statLayer(stats,scenes,index,frame,fps);
+  const half=Math.round(.42*fps);
+  const elapsed=frame-scenes[index].start;
+  const from=index+1<scenes.length && scenes[index].frames-elapsed<=half ? index :
+    index>0 && elapsed<half ? index-1 : -1;
+  if(from<0)return [current];
+  const boundary=scenes[from+1].start;
+  const outgoing=from===index?current:statLayer(stats,scenes,from,boundary-1,fps);
+  const incoming=from===index?statLayer(stats,scenes,from+1,boundary,fps):current;
+  const p=(frame-boundary+half)/(2*half), q=p*p*(3-2*p);
+  const elements=[];
+  const bar=(x,y,width,height,fill)=>elements.push({tag:'rect',props:{x,y,width,height,fill}});
+  if(from%2===0){
+    // Advance both frames through the gate on one continuous vertical film strip.
+    const travel=1430*q, edge=1350-travel;
+    bar(0,edge,1080,80,ink);
+    for(let x=20;x<1080;x+=76)bar(x,edge+25,47,27,paper);
+    return [{...outgoing,y:-travel},{...incoming,y:1430-travel},{elements,scale:1,y:0,opacity:1,radius:null}];
+  }
+  const edge=1110*(1-q)-15;
+  bar(edge-19,0,38,1350,rust);
+  for(let y=-80;y<1350;y+=80)bar(edge-10,y+(q*240)%80,20,42,yellow);
+  return [incoming,{...outgoing,x:-1110*q},{elements,scale:1,y:0,opacity:1,radius:null}];
+}
+function statLayer(stats,scenes,index,frame,fps){
+  const s=scenes[index],t=(frame-s.start)/fps;
   const [bg,fg]=s.palette, elements=[];
   const rect=(x,y,width,height,fill)=>elements.push({tag:'rect',props:{x,y,width,height,fill}});
   const text=(value,x,y,size,color=fg,font=sans,weight=700,italic=false)=>{
@@ -67,6 +93,7 @@ export function workshopFrame(stats,scenes,frame,fps) {
       text(s.note,81,1193,39,fg,sans,400);
     }
   }
+  if(!profile)sceneSignature(elements,stats,true,fg,bg);
   scenes.forEach((_,i)=>rect(81+47*i,1280,36,i<=index?7:2,fg));
-  return [{elements,scale:1,y:0,opacity:1,radius:null}];
+  return {elements,scale:1,y:0,opacity:1,radius:null};
 }

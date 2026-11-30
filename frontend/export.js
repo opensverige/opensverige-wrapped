@@ -5,7 +5,8 @@ import {loadImages,paint} from './paint';
 import {addMusic} from './music';
 import {fps,totalFrames,buildScenes} from './design';
 
-self.onmessage = async ({data: stats}) => {
+self.onmessage = async ({data}) => {
+  const stats=data.stats ?? data;
   let encoder;
   try {
     await Promise.all([
@@ -16,7 +17,7 @@ self.onmessage = async ({data: stats}) => {
       const face=new FontFace(name,'url(/static/fonts/'+file+'.ttf)',options);
       self.fonts.add(await face.load());
     }));
-    const scenes = buildScenes(stats);
+    const scenes = data.scenes ?? buildScenes(stats);
     const frames = totalFrames(scenes);
     const image = await loadImages(stats);
     const canvas = new OffscreenCanvas(...filmSize(stats.format));

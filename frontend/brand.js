@@ -14,3 +14,18 @@ export function profileAvatar(elements,stats,x,y,size,ink,paper) {
     href:stats.avatar,x:x+2,y:y+2,width:size-4,height:size-4,clipPath:avatarClip
   }});
 }
+
+const font='Familjen Grotesk, sans-serif';
+let measure;
+
+export function sceneSignature(elements,stats,portrait,foreground,background){
+  const x=portrait?81:52, y=portrait?1296:677, height=portrait?45:38;
+  const size=portrait?25:22, name=String(stats.name || '').trim();
+  measure ??= new OffscreenCanvas(1,1).getContext('2d');
+  measure.font='700 '+size+'px '+font;
+  const width=measure.measureText(name).width;
+  const textSize=size*Math.min(1,555/Math.max(1,width));
+  profileAvatar(elements,stats,x,y,height,foreground,background);
+  elements.push({tag:'text',value:name,props:{x:x+height+10,y:y+height/2+textSize*.33,
+    fontSize:textSize,fontFamily:font,fontStyle:'normal',fontWeight:700,fill:foreground,opacity:1}});
+}
