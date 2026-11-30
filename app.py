@@ -89,9 +89,11 @@ def home():
                 latest_snapshot = next(iter(films.snapshots(db, uid, channels)), None)
         profile = next((entry.get("identity_data") or {} for entry in user.get("identities", [])
                         if entry.get("provider") == "discord"), {})
-        member = (profile.get("preferred_username") or profile.get("user_name")
+        discord_user = member_record.get("user") or {}
+        member = (member_record.get("nick") or discord_user.get("global_name")
                   or profile.get("full_name") or user["user_metadata"].get("full_name")
-                  or "Discord-medlem")
+                  or discord_user.get("username") or profile.get("preferred_username")
+                  or profile.get("user_name") or "Discord-medlem")
     players = {film["format"]: film for film in reversed(saved_films)
                if film["run_id"] == saved_films[0]["run_id"]}
     return render_template("index.html", csrf=form_token() if user else None, member=member,
