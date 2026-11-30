@@ -7,8 +7,6 @@
 <style>{% include "verkstad.css" %}</style>
 {% endif %}
 </head><body>
-{% set poster = not problem and result is undefined and not saved_films %}
-{% if poster %}<div class="poster">{% endif %}
 {% include "site-header.html" %}
 <main id="innehall" class="home shell">
 {% if problem %}
@@ -26,8 +24,8 @@
     </div>
   </section>
 {% elif result is defined %}
-  <h1 class="page-title">{{ 'Exempel' if demo else 'Ditt' }}{{ '' if demo else ' ' }}<em>{{ 'året.' if demo else 'år.' }}</em></h1>
-  {% if demo %}<p>Demo med påhittade siffror.</p>{% include "share.html" %}{% endif %}
+  <div class="demo-hero"><h1 class="page-title">{{ 'Exempel' if demo else 'Ditt' }}{{ '' if demo else ' ' }}<em>{{ 'året.' if demo else 'år.' }}</em></h1>
+  {% if demo %}<p>Demo med påhittade siffror.</p>{% endif %}</div>{% if demo %}{% include "share.html" %}{% endif %}
   {% for number,label in result %}<section class="home-stat"><strong>{{ number }}</strong><div>{{ label }}</div></section>
   {% else %}<p>Vi hittade inga egna inlägg i den läsbara historiken för #general och #bygg-skiten under 2026.</p>{% endfor %}
   {% if link %}<a href="{{ link }}">Öppna ditt inlägg</a>{% endif %}<p><a href="/">Till startsidan</a></p>
@@ -69,13 +67,19 @@
       }
     </script>
 {% else %}
-  <section class="poster-story" aria-labelledby="poster-title">
+  <section class="poster welcome-poster" aria-labelledby="poster-title">
     <img class="poster-hand" src="{{ url_for('static',filename='wrapped-hand.png') }}" width="1024" height="1024" alt="">
     <div class="poster-copy">
-      <p>Ditt år. Din berättelse.</p>
+      <p class="welcome-kicker">{{ 'Välkommen, ' ~ member if member else 'Ditt år. Din berättelse.' }}</p>
       <h1 class="page-title" id="poster-title">Du skrev historien.<em>Vi gjorde filmen.</em></h1>
+      <p class="welcome-intro">Dina byggen, samtal och sidospår på Discord blir en personlig årsfilm.</p>
       <a class="primary-action" href="{{ (('/mitt-ar?manus=' ~ latest_snapshot.id) if latest_snapshot else '/mitt-ar') if member else '/login' }}">Avslöja mitt 2026 <span aria-hidden="true">→</span></a>
     </div>
   </section>
+  <div class="welcome-steps">
+    {% for title,description in [('Dina siffror','Se ditt år i OpenSverige i siffror.'),('Din berättelse','Återbesök dina samtal och höjdpunkter.'),('Din film','Spela upp, spara och dela ditt år.')] %}
+    <div><strong>{{ title }}</strong><p>{{ description }}</p></div>
+    {% endfor %}
+  </div>
 {% endif %}
-</main>{% if poster %}</div>{% endif %}</body></html>
+</main></body></html>

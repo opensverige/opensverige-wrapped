@@ -108,3 +108,25 @@ body { --pine: #151515; --rust: #b72c07; --acid: #ffd60a; background: #fbfaf7; c
 }
 #mina-filmer .film-download:hover { background:#392019; color:white; }
 #mina-filmer article h2 { top:.85rem; right:3.7rem; max-width:calc(100% - 4.25rem); }
+
+.welcome-poster,.premiere-poster {width:100%;margin:0 0 1rem;background-color:var(--workshop-yellow)}
+.welcome-poster {padding:clamp(1.5rem,5vw,5rem);background:var(--workshop-yellow)}
+.welcome-poster .poster-hand {height:98%;right:0;opacity:1}
+.welcome-poster .poster-copy {max-width:64%}
+.welcome-poster .welcome-intro {font:1.1rem/1.45 "Familjen Grotesk",sans-serif;letter-spacing:normal;text-transform:none;margin:1rem 0 0;max-width:34ch}
+.welcome-steps {display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem}
+.welcome-steps > div {padding:1.25rem;border:1px solid var(--rule);border-radius:12px;background:var(--workshop-panel)}
+.welcome-steps p {margin:.3rem 0 0}
+.premiere-poster {background:var(--workshop-yellow)}
+.premiere-program {padding:1rem 0}
+#mina-filmer .wrapped-players article {border:6px solid var(--workshop-panel);border-radius:16px;box-shadow:0 0 0 1px var(--rule);background:var(--workshop-panel)}
+@media(max-width:640px){.welcome-steps{grid-template-columns:1fr}.welcome-poster .poster-copy{max-width:90%}.welcome-poster .welcome-intro{max-width:70%}.welcome-poster .poster-hand{width:45%;height:80%}}
+
+#mina-filmer .wrapped-players article {border:1px solid var(--rule);padding:1rem;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.5rem}
+#mina-filmer article h2 {position:static;grid-area:1/1;max-width:none;background:none;color:var(--ink);padding:0;font-size:clamp(1.1rem,2vw,1.55rem)}
+#mina-filmer .film-download {position:static;grid-area:1/2}
+#mina-filmer .film-summary {grid-area:2/1/3/-1;margin:0 0 .5rem}
+#mina-filmer article video,#mina-filmer .premiere-cover {grid-area:3/1/4/-1}
+#mina-filmer .premiere-cover {position:relative;inset:auto}
+#mina-filmer .playing h2 {display:block}
+#mina-filmer [data-player="editorial"] video,#mina-filmer [data-player="editorial"] .premiere-cover {aspect-ratio:4/5;max-width:19rem;justify-self:center}

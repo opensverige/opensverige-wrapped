@@ -94,19 +94,28 @@
 .secondary .metric-icon{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);width:clamp(1.2rem,23cqw,3rem);height:auto;aspect-ratio:1;color:#a36542;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 @media(min-width:781px) and (max-width:1000px){.sync-grid .secondary{grid-column:span 3}}
 @media(max-width:640px){.sync-heading:has(.page-title){flex-wrap:wrap;margin-bottom:1rem}.sync-heading .page-title{margin-bottom:0}}
+
+.production-overview{display:grid;grid-template-columns:minmax(0,2fr) minmax(16rem,1fr);gap:1rem}
+.production-overview .sync-hero{padding:clamp(1.4rem,3vw,2.8rem);background-color:var(--workshop-yellow);background-image:linear-gradient(90deg,var(--workshop-yellow) 48%,transparent 83%),url("/static/wrapped-hand.png");background-position:center,right bottom;background-size:cover,auto 95%}
+.production-overview .production-monitor{max-width:76%;margin-top:1.5rem}
+.production-overview .production-stages{max-width:none;display:grid;align-content:space-evenly;padding:1rem;background:var(--workshop-panel);border:1px solid var(--rule);border-radius:14px}
+.sync-sheet .script-note{background-color:var(--workshop-yellow);background-image:url("/static/manus-filmremsa.svg");background-repeat:no-repeat;background-position:right bottom;background-size:auto 90%;padding-right:26%}
+.sync-sheet .script-note::after{content:none}
+@media(min-width:781px){.sync-grid .sync-card.secondary{grid-column:span 3}}
+.sync-sheet .sync-card.secondary{background:var(--workshop-panel);border:1px solid var(--rule)}
+@media(max-width:780px){.production-overview{grid-template-columns:1fr}.production-overview .production-monitor{max-width:none}.production-overview .sync-hero{background-size:cover,auto 65%;background-position:center,right top}.sync-sheet .script-note{padding-right:23%}}
 </style>
 <section class="sync-sheet">
 {% if year_view %}
-<div class="sync-hero"><small>◉ &nbsp; Produktion pågår / 2026</small><h1>Din historia blir <em>film.</em></h1>
+<div class="production-overview"><div class="sync-hero"><small>◉ &nbsp; Produktion pågår / 2026</small><h1>Din historia blir <em>film.</em></h1>
 <p>Vi går igenom ditt år i OpenSverige för att skapa din personliga årsfilm.</p>
-<div class="production-layout"><div class="production-monitor"><small id="stage-name">Samlar in ditt år</small>
+<div class="production-monitor"><small id="stage-name">Samlar in ditt år</small>
 <strong id="sync-count">Läser kanaler …</strong>
 <progress id="sync-bar" aria-label="Produktionssteg"></progress>
 <p id="year-progress" role="status">Utforskar din Discord-historik …</p></div>
+<button id="retry-data" hidden>Försök hämta data igen</button><button id="retry-story" type="button" hidden>Fortsätt analysen →</button></div>
 <ol class="production-stages">{% for label in ['Samlar in ditt år','Analyserar dina inlägg','Väljer höjdpunkter och skriver manus','Skapar Ditt år i siffror','Skapar Din årsberättelse'] %}
 <li {% if loop.first %}data-active{% endif %}><span>{{ label }}</span><small>{{ 'Pågår' if loop.first else 'Väntar' }}</small></li>{% endfor %}</ol></div>
-<button id="retry-data" hidden>Försök hämta data igen</button><button id="retry-story" type="button" hidden>Fortsätt analysen →</button>
-</div>
 <div class="sync-found wrapped-players" id="production-film" hidden>{% include "film-players.html" %}</div>
 {% endif %}
 <div class="sync-found"><div class="sync-heading">{% if year_view %}<h2>Det här har vi hittat hittills</h2>{% else %}<h1 class="page-title">Min data i <em>OpenSverige.</em></h1>{% endif %}<small id="sync-label" role="status">{{ "Preliminärt" if year_view else "Läser sparade data" }}</small></div>

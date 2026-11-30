@@ -2,6 +2,7 @@
 {% set film = players.get(format) if players is defined else none %}
 {% if film or players is undefined %}
 <article id="film-{{ format }}" data-player="{{ format }}"{% if not film %} hidden{% endif %}>
+  {% if film %}<p class="film-summary">{{ 'En snabbfilm med årets siffror.' if format=='stats' else 'Dina byggen, samtal och höjdpunkter.' }}</p>{% endif %}
   <h2>{{ title }}</h2>
   <video controls playsinline preload="metadata" aria-label="{{ title }}"{% if film %} src="/filmer/{{ film.key }}"{% endif %}></video>
   {% if film %}<button type="button" class="premiere-cover" aria-label="Spela {{ title }}"><span>OPENSVERIGE<br><b>2026</b></span><i aria-hidden="true">▶</i></button>{% endif %}
