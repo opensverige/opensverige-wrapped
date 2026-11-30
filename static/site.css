@@ -157,7 +157,7 @@ body {background:#fbf7ef}
 :is(#production-film,.wrapped-players) article h2 {left:auto;right:.75rem;background:#ffe48a;color:#171717;z-index:2}
 .premiere-cover {position:absolute;inset:0 0 auto;aspect-ratio:16/9;width:100%;border:0;border-radius:12px;cursor:pointer;color:#def477;background:#223921 url('/static/wrapped-hand.png') bottom right / auto 100% no-repeat;display:flex;align-items:center;text-align:left;padding:5%;font:700 clamp(1rem,2.6vw,2.7rem)/.98 "Familjen Grotesk",sans-serif}
 .premiere-cover b {font-size:2em;letter-spacing:-.07em}
-.premiere-cover i {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;padding:.65rem;color:white;background:#182516aa;font:1.1rem/1 sans-serif}
+.premiere-cover i {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:52px;height:52px;border:2px solid currentColor;border-radius:50%;color:#ffd60a;background:#171714}
 :is(#production-film,.wrapped-players) .playing .premiere-cover,:is(#production-film,.wrapped-players) .playing h2 {display:none}
 @media(max-width:700px){
  :is(#production-film,.wrapped-players) {grid-template-columns:minmax(0,1fr)}
@@ -187,10 +187,6 @@ body {background:#fbf7ef}
 }
 :is(#production-film,.wrapped-players) [data-player="stats"] video {background:#ffd60a}
 :is(#production-film,.wrapped-players) [data-player="stats"] .premiere-cover {background:transparent}
-:is(#production-film,.wrapped-players) [data-player="stats"] .premiere-cover i {
-  top:auto; bottom:1rem; left:1rem; transform:none;
-  background:#171714; color:#ffd60a; border-color:#ffd60a;
-}
 :is(#production-film,.wrapped-players) [data-player="editorial"] .premiere-cover {background:transparent}
 
 :is(#production-film,.wrapped-players) article[hidden]{display:none}

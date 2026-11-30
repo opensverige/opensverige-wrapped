@@ -109,8 +109,9 @@ async function openProductionFilm(id) {
     if(video.getAttribute('src')!==preview) video.src=preview;
     card.querySelector('.premiere-cover').onclick=()=>{
       card.classList.add('playing');
+      video.controls=true;
       video.focus();
-      video.play().catch(()=>card.classList.remove('playing'));
+      video.play().catch(()=>{video.controls=false;card.classList.remove('playing');card.querySelector('.premiere-cover').focus();});
     };
     card.hidden=false;
     panel.hidden=false;
@@ -135,7 +136,7 @@ async function openProductionFilm(id) {
         worker.onmessage=({data})=>{
           if(data.error) return failed();
           if(data.file){worker.terminate();resolve(data.file);return;}
-          productionStage(index,data.percent,100,'Skapar '+name+' · '+data.percent+' %');
+          productionStage(index,data.percent,100,data.percent+'\u00a0%');
         };
         worker.postMessage({...input,format});
       });

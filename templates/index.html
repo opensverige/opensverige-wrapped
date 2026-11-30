@@ -81,8 +81,9 @@
       function playFilm(card) {
         const video = card.querySelector('video');
         card.classList.add('playing');
-        video.focus();
-        video.play().catch(() => video.focus());
+        video.controls=true;
+      video.focus();
+        video.play().catch(()=>{video.controls=false;card.classList.remove('playing');card.querySelector('.premiere-cover').focus();});
       }
       premiere.querySelector('[data-play]').addEventListener('click', event => {
         playFilm(premiere.querySelector(event.currentTarget.hash));
