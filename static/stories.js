@@ -82,7 +82,7 @@ async function generateStories(stats) {
     retry.onclick=()=>generateStories(currentYearStats);
   } finally {analysing=false;button.disabled=false;}
 }
-if (!yearView) loadRuns().then(openLinkedVersion).catch(error=>{runsList.textContent=error.message;});
+if (testView) loadRuns().then(openLinkedVersion).catch(error=>{runsList.textContent=error.message;});
 
 function openLinkedVersion() {
   const target=document.getElementById(location.hash.slice(1));

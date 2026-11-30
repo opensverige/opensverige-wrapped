@@ -9,14 +9,8 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px so
 {% include "site-header.html" %}<main class="wrapped-data shell" id="innehall">{% include "sync.html" %}
 {% set test_view = not year_view and request.args.get('vy') == 'test' %}
 <div {% if year_view %}hidden{% endif %} class="member-details">
-<section class="member-panel"><h2>I röstkanalerna</h2>
-<p>Rösttiden räknas från 23 november 2026 och inkluderar skärmdelning.</p>
-<p id="voice-status" role="status">Hämtar röststatistik …</p>
-<dl class="member-values" id="voice-results" hidden>{% for id,label in [('voice-total','Total rösttid'),('stream-total','Varav skärmdelning'),('visit-total','Kanalbesök')] %}<div><dt>{{ label }}</dt><dd id="{{ id }}">—</dd></div>{% endfor %}</dl>
-<button id="voice">Uppdatera rösttid</button></section>
-<section class="member-panel"><h2>Dina skrivvanor</h2><dl class="member-values" id="metrics"></dl></section>
-<section class="member-panel"><h2>Läs mina inlägg</h2><p>Välj en dag för att läsa dina sparade inlägg. Datumen visas i svensk tid.</p><div id="daily"></div><button id="load">Visa senaste sparade data</button><p role="status" id="status"></p><p id="session-help" hidden><a href="/data">Logga in igen</a></p></section>
-<section class="member-panel"><h2>{{ 'Mina dataversioner' if test_view else 'Berättelser från ditt år' }}</h2><p id="story-status" role="status"></p>{% if not year_view %}<button id="retry-story" hidden>Försök igen</button>{% endif %}<div id="wrapped-runs"></div>
+{% if test_view %}<section class="member-panel"><h2>Läs mina inlägg</h2><div id="daily"></div></section>{% endif %}
+<section class="member-panel" {% if not test_view %}hidden{% endif %}><h2>Mina dataversioner</h2><p id="story-status" role="status"></p>{% if not year_view %}<button id="retry-story" hidden>Försök igen</button>{% endif %}<div id="wrapped-runs"></div>
 {% if test_view %}<details><summary>Visa aktuella AI-prompter</summary>{% for name,prompt in prompts %}<h3>{{ name }}</h3><pre class="wrapped-input">{{ prompt }}</pre>{% endfor %}</details>{% endif %}</section>
 <section class="member-panel"><h2>Din Discord-profil</h2><dl class="member-values">{% for label,value in rows.items() %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl></section>
 <section hidden><h2>Dina citat från året</h2><p>Hitta repliker du återkommer till. Hitta också roliga engångsrepliker med högst en kvarvarande emoji-reaktion. När du trycker skickas återkommande fraser och korta egna inlägg till OpenAI för urval.</p><button id="pick-quotes" hidden>Hitta mina citat</button><p id="phrase-status" role="status"></p><dl id="phrase-list"></dl></section>
@@ -122,7 +116,7 @@ button.onclick = async () => {
   button.disabled = true;
   showScanStatus('Läser sparade data', 'Hämtar statistik från databasen …');
   const daily = document.querySelector("#daily");
-  daily.replaceChildren();
+  daily?.replaceChildren();
   metrics.replaceChildren();
   for(const row of document.querySelectorAll("tr[id^=ch-]")){for(const cell of Array.from(row.cells).slice(1,5))cell.textContent="—";row.cells[5].textContent="Väntar";row.cells[5].dataset.sync="waiting";}
   const days = new Map(), months = new Map(), totals = {};
@@ -241,8 +235,9 @@ button.onclick = async () => {
     }
     metrics.replaceChildren();
     for(const [label,value] of rows){
-      const dt=document.createElement('dt'),dd=document.createElement('dd');
-      dt.textContent=label;dd.textContent=value??'—';const item=document.createElement('div');item.append(dt,dd);metrics.append(item);
+      const card=document.createElement('article'), title=document.createElement('small'), number=document.createElement('strong');
+      card.className='sync-card secondary extra-metric';
+      title.textContent=label;number.textContent=value??'—';card.append(title,number);metrics.append(card);
     }
     return {longestStreak:longest,firstDay:dates[0],lastDay:dates.at(-1),weekdays:Object.fromEntries(weekdayCounts)};
   }
@@ -365,10 +360,10 @@ button.onclick = async () => {
       if (!snapshot.more) await new Promise(resolve => setTimeout(resolve,4000));
     }
     renderMetrics();
-    for (const [date, count] of [...days].sort(([a],[b]) => a.localeCompare(b))) {
+    for (const [date, count] of (daily ? [...days] : []).sort(([a],[b]) => a.localeCompare(b))) {
       daily.append(dayDetails(date, count));
     }
-    if (!days.size) daily.textContent='Inga sparade inlägg ännu.';
+    if (daily && !days.size) daily.textContent='Inga sparade inlägg ännu.';
     scanComplete = finished === channelCount && failed === 0;
     renderMetrics();
     renderPhrases(scanComplete);
@@ -441,7 +436,7 @@ document.querySelector('#voice').onclick = async function () {
     document.querySelector('#voice-total').textContent = duration(sum('voice_seconds'));
     document.querySelector('#stream-total').textContent = duration(sum('stream_seconds'));
     document.querySelector('#visit-total').textContent = sum('visits');
-    document.querySelector('#voice-results').hidden = false;
+    document.querySelector('#voice-results').hidden = yearView;
     status.textContent = '';
     const byId = new Map(channels.map(channel => [channel.channel_id, channel]));
     for (const row of voiceRows) {
