@@ -87,4 +87,10 @@
     {% endfor %}
   </div>
 {% endif %}
+{% if request.endpoint == 'home' and not problem %}
+  <aside class="landing-qr">
+    <img src="{{ url_for('static',filename='wrapped-qr.png') }}" width="160" height="160" alt="QR-kod till OpenSverige Wrapped">
+    <strong>Skanna för att öppna på mobilen</strong>
+  </aside>
+{% endif %}
 </main></body></html>

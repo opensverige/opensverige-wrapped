@@ -108,3 +108,4 @@ body { --pine: #151515; --rust: #b72c07; --acid: #ffd60a; background: #fbfaf7; c
 .premiere-program {padding:1rem 0}
 @media(max-width:640px){.welcome-steps{grid-template-columns:1fr}.welcome-poster .poster-copy{max-width:90%}.welcome-poster .welcome-intro{max-width:70%}.welcome-poster .poster-hand{width:45%;height:80%}}
 
+.landing-qr {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1rem;margin:2rem auto;text-align:center}.landing-qr img {display:block;border-radius:12px}
