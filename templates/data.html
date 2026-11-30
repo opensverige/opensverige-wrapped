@@ -226,9 +226,9 @@ button.onclick = async () => {
     }
     [leaders([...days]), leaders([...weekdayCounts])].forEach(({labels, highest}, index) => {
       const value = peakMetrics[index];
-      value.textContent = labels || '—';
+      value.textContent = labels ? highest.toLocaleString('sv-SE') : '—';
       value.title = labels;
-      value.nextElementSibling.textContent = labels ? highest.toLocaleString('sv-SE') + ' inlägg' : '';
+      value.nextElementSibling.textContent = labels;
       value.closest('article').hidden = yearView;
     });
     return {longestStreak:longest,firstDay:dates[0],lastDay:dates.at(-1),weekdays:Object.fromEntries(weekdayCounts)};

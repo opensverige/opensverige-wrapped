@@ -89,7 +89,7 @@
 }
 .secondary small{align-self:center;color:#514e46;font-size:.6875rem;letter-spacing:.02em}
 .secondary strong{max-width:76%;align-self:baseline;font-size:1.875rem;font-weight:650;line-height:2rem;font-variant-numeric:tabular-nums}
-.secondary :is(#found-first,#found-last,#peak-day,#voice-total){font-size:clamp(.88rem,13cqw,1.55rem)}
+.secondary :is(#found-first,#found-last,#voice-total){font-size:clamp(.88rem,13cqw,1.55rem)}
 .secondary span{color:#57534b;font-size:.78rem;line-height:1rem}
 .secondary .metric-icon{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);width:clamp(1.2rem,23cqw,3rem);height:auto;aspect-ratio:1;color:#a36542;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 @media(min-width:781px) and (max-width:1000px){.sync-grid .secondary{grid-column:span 3}}
@@ -160,10 +160,10 @@ function updateDiscoveries(done,total,data,complete) {
   if (!wait.hidden) wait.textContent=complete?'Inga egna inlägg hittades i årets läsbara kanalchattar.':yearView?'Dina första upptäckter dyker upp här när vi hittar dem.':'Inga sparade inlägg ännu.';
   for (const field of document.querySelectorAll('.sync-card strong[id^="found-"]')) {
     const key=field.id.slice(6);
-    const value=data[key], card=field.parentElement;
+    const value=key==='month'?data.monthCount:data[key], card=field.parentElement;
     card.hidden=value==null || (!data.messages && !complete);
     if (card.hidden) continue;
-    const caption=key==='channel'?data.channelCount+' inlägg':key==='emoji'?data.uses+' gånger':key==='month' && data.monthCount!=null?data.monthCount.toLocaleString('sv-SE')+' inlägg':null;
+    const caption=key==='channel'?data.channelCount+' inlägg':key==='emoji'?data.uses+' gånger':key==='month'?(data.month || ''):null;
     const formatted=value.toLocaleString('sv-SE');
     if (field.textContent===formatted && (caption===null || field.nextElementSibling.textContent===caption)) continue;
     field.textContent=formatted;
