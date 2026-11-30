@@ -108,7 +108,7 @@
 </div>
 <div class="sync-found wrapped-players" id="production-film" hidden>{% include "film-players.html" %}</div>
 {% endif %}
-<div class="sync-found"><div class="sync-heading">{% if year_view %}<h2>Det här har vi hittat hittills</h2>{% else %}<h1>Mina data i OpenSverige</h1>{% endif %}<small id="sync-label">{{ "Preliminärt" if year_view else "Läser sparade data" }}</small></div>
+<div class="sync-found"><div class="sync-heading">{% if year_view %}<h2>Det här har vi hittat hittills</h2>{% else %}<h1>Mina data i OpenSverige</h1>{% endif %}<small id="sync-label" role="status">{{ "Preliminärt" if year_view else "Läser sparade data" }}</small></div>
 {% include "metric-icons.html" %}
 <div class="sync-grid">
 {% for key,label,caption,style in [('messages','Du hade saker att säga.','Meddelanden i kanalchattarna.',''),('channel','Din hemmaplan','','sync-channel'),('emoji','Din signatur','','sync-emoji'),('days','Aktiva dagar','',''),('reactions','Reaktioner','På dina inlägg',''),('streak','Längsta svit','dagar i följd',''),('first','Första inlägg','',''),('last','Senaste inlägg','',''),('month','Toppmånad','',''),('replies','Direkta svar','',''),('rooms','Aktiva kanaler','',''),('months','Aktiva månader','',''),('average','Dagssnitt','Inlägg / aktiv dag',''),('share','Andel svar','','')] %}
@@ -139,7 +139,7 @@ function updateDiscoveries(done,total,data,complete) {
     bar.value=total ? done : Number(complete);
     document.querySelector('#sync-count').textContent=done+' / '+total+' kanaler';
   }
-  document.querySelector('#sync-label').textContent=yearView ? (complete?'Discord-synk klar':'Preliminärt') : 'Sparade data';
+  if (yearView) document.querySelector('#sync-label').textContent=complete?'Discord-synk klar':'Preliminärt';
   const wait=document.querySelector('#sync-wait');
   wait.hidden=!!data.messages;
   if (!wait.hidden) wait.textContent=complete?'Inga egna inlägg hittades i årets läsbara kanalchattar.':yearView?'Dina första upptäckter dyker upp här när vi hittar dem.':'Inga sparade inlägg ännu.';
