@@ -39,8 +39,11 @@ body { --pine: #151515; --rust: #b72c07; --acid: #ffd60a; background: #fbfaf7; c
 .poster .home { padding-block: clamp(2rem,5.6cqw,4rem) clamp(2rem,6cqw,4.4rem); }
 .poster-hand { position: absolute; z-index: -1; pointer-events: none; right: -5%; bottom: 0; width: 58%; height: 86%; object-fit: contain; object-position: bottom right; opacity: .78; mask-image: linear-gradient(to right,transparent,#000 65%); }
 .poster-copy p { margin: 0 0 .85em; font-size: clamp(.85rem,2.55cqw,1.8rem); letter-spacing: .2em; text-transform: uppercase; }
-.poster-copy h1 { margin: 0; font: 700 clamp(2rem,9.9cqw,7.1rem)/1.05 "Familjen Grotesk",sans-serif; letter-spacing: -.065em; color: #151515; }
-.poster-copy em { display: block; color: #983d1a; font: italic 1.08em/1.1 "Instrument Serif",serif; letter-spacing: -.055em; }
+.poster-copy .page-title, .premiere-poster .page-title { margin: 0; }
+.poster-copy .page-title em { display: block; }
+.premiere-poster { box-sizing: border-box; width: 100%; margin: 0 0 2rem; padding: clamp(2rem,5vw,4rem) 34% clamp(2rem,5vw,4rem) clamp(1rem,4vw,3rem); }
+.premiere-poster p { font: .85rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.premiere-poster .poster-hand { width: 40%; height: 100%; }
 .poster .primary-action { margin-top: clamp(2rem,6.5cqw,4.7rem); }
 .home .wrapped-players .primary-action { margin-top: .85rem; }
 .poster .primary-action, .home .wrapped-players .primary-action { background: #151515; color: var(--poster-yellow, #ffd60a); border-radius: 99px; gap: .35em; }

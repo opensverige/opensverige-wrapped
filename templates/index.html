@@ -34,7 +34,11 @@
 {% elif saved_films %}
   {% set latest = saved_films[0] %}
   <section id="mina-filmer" aria-labelledby="latest-title">
-    <h1 id="latest-title">{{ latest.name }} Wrapped.</h1>
+    <div class="poster premiere-poster">
+      <img class="poster-hand" src="{{ url_for('static',filename='wrapped-hand.png') }}" width="1024" height="1024" alt="">
+      <p>Premiär för {{ latest.name }}</p>
+      <h1 class="page-title" id="latest-title">Ditt år <em>på film.</em></h1>
+    </div>
     <div class="wrapped-players">
       
       {% include "film-players.html" %}
@@ -60,7 +64,7 @@
     <img class="poster-hand" src="{{ url_for('static',filename='wrapped-hand.png') }}" width="1024" height="1024" alt="">
     <div class="poster-copy">
       <p>Ditt år. Din berättelse.</p>
-      <h1 id="poster-title">Du skrev historien.<em>Vi gjorde filmen.</em></h1>
+      <h1 class="page-title" id="poster-title">Du skrev historien.<em>Vi gjorde filmen.</em></h1>
       <a class="primary-action" href="{{ (('/mitt-ar?manus=' ~ latest_snapshot.id) if latest_snapshot else '/mitt-ar') if member else '/login' }}">Avslöja mitt 2026 <span aria-hidden="true">→</span></a>
     </div>
   </section>
