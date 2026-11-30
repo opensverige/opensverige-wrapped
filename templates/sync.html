@@ -106,17 +106,20 @@
 @media(max-width:780px){.production-overview{grid-template-columns:1fr}.production-overview .production-monitor{max-width:none}.production-overview .sync-hero{background-image:linear-gradient(90deg,var(--workshop-yellow) 30%,transparent 95%),url("/static/wrapped-hand.png");background-size:cover,auto 12rem;background-position:center,right top}.sync-sheet .script-note{padding-right:23%}}
 .extra-cards:not([hidden]){display:contents}
 .data-tools{margin:1rem 0}.data-tools p:empty{display:none}
-</style>
+@media(min-width:781px){
+  .production-overview .sync-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(2rem,5vw,5rem);background-image:linear-gradient(90deg,var(--workshop-yellow) 40%,rgba(255,222,51,.78) 72%,rgba(255,222,51,.64)),url("/static/wrapped-hand.png")}
+  .production-overview .production-stages{width:100%;margin:0}
+}</style>
 <section class="sync-sheet">
 {% if year_view %}
-<div class="production-overview"><div class="sync-hero"><small>◉ &nbsp; Produktion pågår / 2026</small><h1>Din historia blir <em>film.</em></h1>
+<div class="production-overview"><div class="sync-hero"><div class="production-summary"><small>◉ &nbsp; Produktion pågår / 2026</small><h1>Din historia blir <em>film.</em></h1>
 <p>Vi går igenom ditt år i OpenSverige för att skapa din personliga årsfilm.</p>
 <div class="production-monitor"><small id="stage-name">Samlar in ditt år</small>
 <strong id="sync-count">Läser kanaler …</strong>
 <progress id="sync-bar" aria-label="Produktionssteg"></progress>
 <p id="year-progress" role="status">Utforskar din Discord-historik …</p></div>
 <button id="retry-data" hidden>Försök hämta data igen</button><button id="retry-story" type="button" hidden>Fortsätt analysen →</button>
-<ol class="production-stages">{% for label in ['Samlar in ditt år','Analyserar dina inlägg','Väljer höjdpunkter och skriver manus','Skapar Ditt år i siffror','Skapar Din årsberättelse'] %}
+</div><ol class="production-stages">{% for label in ['Samlar in ditt år','Analyserar dina inlägg','Väljer höjdpunkter och skriver manus','Skapar Ditt år i siffror','Skapar Din årsberättelse'] %}
 <li {% if loop.first %}data-active{% endif %}><span>{{ label }}</span><small>{{ 'Pågår' if loop.first else 'Väntar' }}</small></li>{% endfor %}</ol></div></div>
 <div class="sync-found wrapped-players" id="production-film" hidden>{% include "film-players.html" %}</div>
 {% endif %}
