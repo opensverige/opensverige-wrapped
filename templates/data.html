@@ -8,11 +8,10 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px so
 </style><link rel="stylesheet" href="{{ url_for('static',filename='wrapped.css') }}"><link rel="stylesheet" href="/static/site.css">
 {% include "site-header.html" %}<main class="wrapped-data shell" id="innehall">{% include "sync.html" %}
 {% set test_view = not year_view and request.args.get('vy') == 'test' %}
-<div {% if year_view %}hidden{% endif %} class="member-details">
+<div class="member-details">
 {% if test_view %}<section class="member-panel"><h2>Läs mina inlägg</h2><div id="daily"></div></section>{% endif %}
 <section class="member-panel" {% if not test_view %}hidden{% endif %}><h2>Mina dataversioner</h2><p id="story-status" role="status"></p>{% if not year_view %}<button id="retry-story" hidden>Försök igen</button>{% endif %}<div id="wrapped-runs"></div>
 {% if test_view %}<details><summary>Visa aktuella AI-prompter</summary>{% for name,prompt in prompts %}<h3>{{ name }}</h3><pre class="wrapped-input">{{ prompt }}</pre>{% endfor %}</details>{% endif %}</section>
-{% if not year_view %}
 {% macro profile_icon(name) %}
 <svg class="profile-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#metric-{{ name }}"></use></svg>
 {% endmacro %}
@@ -32,7 +31,6 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px so
     {% endfor %}
   </div>
 </section>
-{% endif %}
 <section hidden><h2>Dina citat från året</h2><p>Hitta repliker du återkommer till. Hitta också roliga engångsrepliker med högst en kvarvarande emoji-reaktion. När du trycker skickas återkommande fraser och korta egna inlägg till OpenAI för urval.</p><button id="pick-quotes" hidden>Hitta mina citat</button><p id="phrase-status" role="status"></p><dl id="phrase-list"></dl></section>
 <section hidden><h2>Dina inlägg att återbesöka</h2><p id="post-status">Letar i kanalhistoriken …</p><dl id="post-list"></dl></section><section hidden><h2>Statistik per kanal</h2><div class="channel-scroll" role="region" aria-label="Statistik per kanal" tabindex="0" style="overflow:auto"><table><thead><tr><th>Kanal</th><th>Inlägg</th><th>Dagar</th><th>Egna svar</th><th>Reaktioner</th><th>Chattstatus</th><th>Rösttid</th><th>Skärmdelning</th><th>Röstbesök</th></tr></thead><tbody>{% for id,name in channels.items() %}<tr id="ch-{{ id }}"><th scope="row">#{{ name }}</th><td>—</td><td>—</td><td>—</td><td>—</td><td data-sync="waiting">Väntar</td>{% if id in voice_ids %}<td data-voice="time">…</td><td data-voice="stream">…</td><td data-voice="visits">…</td>{% else %}<td>—</td><td>—</td><td>—</td>{% endif %}</tr>{% endfor %}</tbody></table></div></section></div></main>
 <script>
