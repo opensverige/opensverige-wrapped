@@ -5,7 +5,7 @@ const statsCut = index => Math.round(index * 8 * 60 / 122 * fps);
 const statsMusicFrames = statsCut(6);
 export const soundtrack = format => format === 'stats'
   ? '/static/workshop-stats.m4a'
-  : '/static/midnight-circuit-v1.m4a';
+  : '/static/workshop-story.m4a';
 const soundtrackFrames = 120 * fps;
 export function musicSections(frames, format) {
   if (format === 'stats') return [{start:0, from:0, frames}];
@@ -60,31 +60,19 @@ export function buildScenes(stats) {
   if (stats.count>0) fact(2,'Hemmaplan',stats.channels,number(stats.count)+(stats.channels.includes(' / ')?' egna inlägg per kanal':' egna inlägg här'));
   if (stats.uses>1) fact(1,'Årets signatur',stats.emoji,number(stats.uses)+' gånger i inläggen');
   if (stats.reactions>0) fact(0,'Reaktioner i chatten',number(stats.reactions),'Kvarvarande reaktioner');
-  const selectedFacts = facts.sort((a,b)=>b.score-a.score).slice(0,8);
-  for (const [index,{scene}] of selectedFacts.entries()) {
-    const [title,value,detail,source,kind='stat'] = scene;
-    const position = 1 + Math.round((index+1)*ordered.length/(selectedFacts.length+1)) + index;
-    scenes.splice(position,0,{title,value,detail,source:source || '',kind});
+  if (!ordered.length) {
+    for (const {scene} of facts.sort((a,b)=>b.score-a.score).slice(0,4)) add(...scene);
   }
-  add('OpenSverige 2026',stats.name,stats.messages ?
-    number(stats.messages)+' inlägg under '+number(stats.days)+' aktiva dagar' :
-    'Inga egna inlägg i årets lästa kanalchattar');
+  scenes[0].detail='Din årsberättelse.';
+  add('OpenSverige / 2026',stats.name,'Vilket år.');
   let start=0;
-  const timed=scenes.map((scene,index)=>{
-    const bookend=index===0 || index===scenes.length-1;
+  const timed=scenes.map((scene,i)=>{
     const words=(scene.value+' '+scene.detail).trim().split(/\s+/).length;
-    const seconds=bookend?3.8:Math.max(scene.kind==='stat'?3.4:4.2,Math.min(12,1.1+words/3.1));
+    const seconds=i===0 || i===scenes.length-1 ? 5 : Math.min(13,Math.max(scene.detail?7:6,words/3));
     const entry={...scene,start,frames:Math.round(seconds*fps)};
     start+=entry.frames;
     return entry;
   });
-  const minLength=ordered.length>=8 ? 120*fps : 0;
-  const scale=Math.min(180*fps/start,Math.max(1,minLength/start));
-  for(const scene of timed) {
-    const end=Math.round((scene.start+scene.frames)*scale);
-    scene.start=Math.round(scene.start*scale);
-    scene.frames=end-scene.start;
-  }
   return timed;
 }
 export const totalFrames=scenes=>scenes.at(-1).start+scenes.at(-1).frames;

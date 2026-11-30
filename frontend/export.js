@@ -1,3 +1,4 @@
+import {filmSize} from './workshop-story';
 importScripts('/static/year-codec.js');
 import {loadImages,paint} from './paint';
 
@@ -18,7 +19,7 @@ self.onmessage = async ({data: stats}) => {
     const scenes = buildScenes(stats);
     const frames = totalFrames(scenes);
     const image = await loadImages(stats);
-    const canvas = new OffscreenCanvas(1080,1350);
+    const canvas = new OffscreenCanvas(...filmSize(stats.format));
     const ctx = canvas.getContext('2d',{willReadFrequently:true});
     encoder = await self.HME.createH264MP4Encoder();
     encoder.width = canvas.width;

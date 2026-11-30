@@ -143,3 +143,4 @@ body { --pine: #151515; --rust: #b72c07; --acid: #ffd60a; background: #fbfaf7; c
   top:auto; bottom:1rem; left:1rem; transform:none;
   background:#171714; color:#ffd60a; border-color:#ffd60a;
 }
+#mina-filmer [data-player="editorial"] .premiere-cover {background:transparent}

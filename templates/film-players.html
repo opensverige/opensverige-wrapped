@@ -4,8 +4,8 @@
 <article id="film-{{ format }}" data-player="{{ format }}"{% if not film %} hidden{% endif %}>
   {% if film %}<p class="film-summary">{{ 'En snabbfilm med årets siffror.' if format=='stats' else 'Dina byggen, samtal och höjdpunkter.' }}</p>{% endif %}
   <h2>{{ title }}</h2>
-  <video controls playsinline preload="metadata" aria-label="{{ title }}"{% if film %} src="/filmer/{{ film.key }}{% if format == 'stats' %}#t=0.15{% endif %}"{% endif %}></video>
-  {% if film %}<button type="button" class="premiere-cover" aria-label="Spela {{ title }}">{% if format == 'editorial' %}<span>OPENSVERIGE<br><b>2026</b></span>{% endif %}<i aria-hidden="true">▶</i></button>{% endif %}
+  <video controls playsinline preload="metadata" aria-label="{{ title }}"{% if film %} src="/filmer/{{ film.key }}#t=0.15"{% endif %}></video>
+  {% if film %}<button type="button" class="premiere-cover" aria-label="Spela {{ title }}"><i aria-hidden="true">▶</i></button>{% endif %}
   {% if film %}<a class="film-download" download href="/filmer/{{ film.key }}?download=1" aria-label="Ladda ned {{ title }} som MP4" title="Ladda ned {{ title }} som MP4"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>{% endif %}
 </article>
 {% endif %}

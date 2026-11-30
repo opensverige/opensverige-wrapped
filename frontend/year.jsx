@@ -1,3 +1,4 @@
+import {filmSize} from './workshop-story';
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {Player} from '@remotion/player';
@@ -11,7 +12,7 @@ function YearCard({stats,scenes}) {
   const frame=useCurrentFrame();
   return <>{musicSections(totalFrames(scenes),stats.format).map(part=><Sequence key={part.start} from={part.start} durationInFrames={part.frames} layout="none">
     <Html5Audio src={soundtrack(stats.format)} trimBefore={part.from}/>
-  </Sequence>)}<svg viewBox="0 0 1080 1350" width="100%" height="100%" xmlSpace="preserve" role="img" aria-label={stats.name+' · Wrapped 2026'}>
+  </Sequence>)}<svg viewBox={'0 0 '+filmSize(stats.format).join(' ')} width="100%" height="100%" xmlSpace="preserve" role="img" aria-label={stats.name+' · Wrapped 2026'}>
     <defs><clipPath id="wrapped-avatar-circle" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>
     {motionFrame(stats,scenes,frame).map(({elements,scale,y,opacity,radius},layer)=><React.Fragment key={layer}>
       {radius!==null && <defs><clipPath id="year-iris"><circle cx="660" cy="530" r={radius}/></clipPath></defs>}
@@ -78,8 +79,8 @@ async function playYear(stats) {
   ]);
   const scenes = buildScenes(stats);
   root.render(<Player key={JSON.stringify(scenes)} component={YearCard} inputProps={{stats,scenes}}
-    durationInFrames={totalFrames(scenes)} compositionWidth={1080} compositionHeight={1350}
-    fps={fps} controls style={{width:'100%',maxWidth:440,aspectRatio:'4/5'}}/>);
+    durationInFrames={totalFrames(scenes)} compositionWidth={filmSize(stats.format)[0]} compositionHeight={filmSize(stats.format)[1]}
+    fps={fps} controls style={{width:'100%',maxWidth:stats.format==='stats'?440:900,aspectRatio:filmSize(stats.format).join('/')}}/>);
   const video = document.querySelector('#year-video');
   const status = document.querySelector('#video-status');
   const csrf=document.querySelector('[data-film-csrf]')?.dataset.filmCsrf;
