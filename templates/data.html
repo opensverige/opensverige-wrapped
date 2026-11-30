@@ -28,7 +28,7 @@ function showScanStatus(title, detail) {
   statusLine.textContent = title + ' · ' + detail;
   if(yearProgress && !scanComplete) yearProgress.textContent=statusLine.textContent;
 }
-const metrics = document.querySelector('#metrics');
+const peakMetrics = ['peak-day', 'peak-weekday'].map(id => document.getElementById(id));
 class SessionError extends Error {}
 function checkSession(response) {
   if (response.status === 401) {
@@ -117,7 +117,7 @@ button.onclick = async () => {
   showScanStatus('Läser sparade data', 'Hämtar statistik från databasen …');
   const daily = document.querySelector("#daily");
   daily?.replaceChildren();
-  metrics.replaceChildren();
+  peakMetrics.forEach(node => node.closest('article').hidden = true);
   for(const row of document.querySelectorAll("tr[id^=ch-]")){for(const cell of Array.from(row.cells).slice(1,5))cell.textContent="—";row.cells[5].textContent="Väntar";row.cells[5].dataset.sync="waiting";}
   const days = new Map(), months = new Map(), totals = {};
   const highlights = new Map();
@@ -222,19 +222,15 @@ button.onclick = async () => {
     }
     function leaders(entries) {
       const highest = Math.max(0, ...entries.map(([, value]) => value));
-      return entries.filter(([, value]) => value === highest)
-        .map(([label]) => label + ' (' + highest + ')').join(', ') || '—';
+      return {labels: entries.filter(([, value]) => value === highest).map(([label]) => label).join(', '), highest};
     }
-    const rows=[
-      ['Flest inlägg på en dag', leaders([...days])],
-      ['Veckodag med flest inlägg', leaders([...weekdayCounts])]
-    ];
-    metrics.replaceChildren();
-    for(const [label,value] of rows){
-      const card=document.createElement('article'), title=document.createElement('small'), number=document.createElement('strong');
-      card.className='sync-card secondary extra-metric';
-      title.textContent=label;number.textContent=value??'—';card.append(title,number);metrics.append(card);
-    }
+    [leaders([...days]), leaders([...weekdayCounts])].forEach(({labels, highest}, index) => {
+      const value = peakMetrics[index];
+      value.textContent = labels || '—';
+      value.title = labels;
+      value.nextElementSibling.textContent = labels ? highest.toLocaleString('sv-SE') + ' inlägg' : '';
+      value.closest('article').hidden = yearView;
+    });
     return {longestStreak:longest,firstDay:dates[0],lastDay:dates.at(-1),weekdays:Object.fromEntries(weekdayCounts)};
   }
   try {
@@ -405,7 +401,7 @@ document.querySelector('#voice').onclick = async function () {
   for (const row of voiceRows) {
     for (const cell of row.querySelectorAll('[data-voice]')) cell.textContent = '—';
   }
-  document.querySelector("#voice-results").hidden = true;
+  document.querySelector("#voice-total").closest("article").hidden = true;
   this.disabled = true;
   status.textContent = 'Hämtar rösttid …';
   try {
@@ -430,7 +426,7 @@ document.querySelector('#voice').onclick = async function () {
       streamSeconds:sum('stream_seconds'),visits:sum('visits'),channels};
     voiceReady=true;
     document.querySelector('#voice-total').textContent = duration(sum('voice_seconds'));
-    document.querySelector('#voice-results').hidden = yearView;
+    document.querySelector('#voice-total').closest('article').hidden = yearView;
     status.textContent = '';
     const byId = new Map(channels.map(channel => [channel.channel_id, channel]));
     for (const row of voiceRows) {
