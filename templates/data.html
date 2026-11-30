@@ -8,7 +8,7 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px so
 </style><link rel="stylesheet" href="{{ url_for('static',filename='wrapped.css') }}"><link rel="stylesheet" href="/static/site.css">
 {% include "site-header.html" %}<main class="wrapped-data shell" id="innehall">{% include "sync.html" %}
 {% if year_view %}<div hidden>{% else %}<details><summary>Fler uppgifter om ditt år</summary>{% endif %}
-<section><h2>Mina dataversioner</h2>{% if has_wrapped %}<a href="/filmer">Se mina filmer och jämför underlag</a>{% endif %}<p id="story-status" role="status"></p>{% if not year_view %}<button id="retry-story" hidden>Försök igen</button>{% endif %}<div id="wrapped-runs"></div>
+<section><h2>Mina dataversioner</h2>{% if has_wrapped %}<a href="/#mina-filmer">Se mina filmer</a>{% endif %}<p id="story-status" role="status"></p>{% if not year_view %}<button id="retry-story" hidden>Försök igen</button>{% endif %}<div id="wrapped-runs"></div>
 <details><summary>Visa aktuella AI-prompter</summary>{% for name, prompt in prompts %}<h3>{{ name }}</h3><pre class="wrapped-input">{{ prompt }}</pre>{% endfor %}</details></section>
 <section><h2>Din Discord-profil</h2><dl>{% for label,value in rows.items() %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl></section>
 <section><h2>Din aktivitet 2026</h2><p>Din aktivitet i {{ channels|length }} läsbara kanalchattar. Dagar räknas i svensk tid. Textstatistiken gäller kanalchattar utanför trådar och forum. Rösttid mäts från 23 november 2026 och inkluderar skärmdelning. Äldre Statbot-historik är ännu inte importerad.</p><p id="voice-status" role="status">Hämtar röststatistik …</p>

@@ -14,8 +14,8 @@ async function loadRuns() {
     summary.textContent='Dataversion '+run.version+' · '+new Date(run.time).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm'})+' · '+run.count+' inlägg';
     details.append(summary);
     const filmsLink=document.createElement('a');
-    filmsLink.href='/filmer#version-'+run.id;
-    filmsLink.textContent='Filmer från dataversion '+run.version;
+    filmsLink.href='/filmer/underlag/'+run.id;
+    filmsLink.textContent='Filmunderlag för dataversion '+run.version;
     details.append(filmsLink);
     const input=document.createElement('details'), label=document.createElement('summary'), json=document.createElement('pre');
     label.textContent='Visa filmens input (JSON)';

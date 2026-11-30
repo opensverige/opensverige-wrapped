@@ -100,21 +100,7 @@ def home():
 
 @app.get("/filmer")
 def film_library():
-    member = authenticated_member()
-    if not isinstance(member, dict):
-        return member
-    uid = member["user"]["id"]
-    channels = readable_channels(member)
-    with history.connect() as db:
-        library = films.saved(db, uid, channels)
-        snapshots = films.snapshots(db, uid, channels)
-    if not library and not snapshots:
-        return redirect("/")
-    by_run = defaultdict(list)
-    for film in library:
-        by_run[film["run_id"]].append(film)
-    return render_template("films.html", member=member, library=library, snapshots=snapshots,
-                           by_run=by_run, has_wrapped=True)
+    return redirect("/#mina-filmer")
 
 
 @app.get("/filmer/underlag/<uuid:run_id>")
