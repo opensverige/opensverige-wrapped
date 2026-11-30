@@ -1,13 +1,14 @@
+import {workshopScenes} from './workshop-stats';
 export const fps = 20;
 const statsCut = index => Math.round(index * 8 * 60 / 122 * fps);
 // The mastered excerpt spans the opening and five figures, ending in a two-second fade.
 const statsMusicFrames = statsCut(6);
 export const soundtrack = format => format === 'stats'
-  ? '/static/midnight-circuit-stats.m4a'
+  ? '/static/workshop-stats.m4a'
   : '/static/midnight-circuit-v1.m4a';
 const soundtrackFrames = 120 * fps;
 export function musicSections(frames, format) {
-  if (format === 'stats') return [{start:0, from:statsMusicFrames-frames, frames}];
+  if (format === 'stats') return [{start:0, from:0, frames}];
   const end = soundtrackFrames;
   const coda=Math.min(7*fps,Math.floor(end/3)), body=end-coda;
   if(frames===end) return [{start:0,from:0,frames}];
@@ -31,33 +32,8 @@ const number = n => Number(n || 0).toLocaleString('sv-SE');
 function openingScene(stats) {
   return {title:'Ett år i OpenSverige', value:stats.name, detail:'Wrapped 2026', source:'', kind:'stat'};
 }
-function buildStatScenes(stats) {
-  const scenes = [];
-  function add(graphic, title, quantity, unit, detail, ratio) {
-    scenes.push({kind:'stat', graphic, title, quantity, value:number(quantity)+' '+unit,
-      unit, detail, ratio});
-  }
-  const {messages, days, activity, reactions, voice} = stats;
-  if (messages > 0 || (!voice?.minutes && !reactions)) {
-    add('months','Årets inlägg',messages || 0,'inlägg', 'I OpenSveriges kanalchattar.');
-  }
-  if (days > 0) add('days','Dagar i chatten',days,days===1?'aktiv dag':'aktiva dagar','Med minst ett eget inlägg.');
-  if (activity?.replies > 0 && messages > 0) {
-    const share = Math.round(100*activity.replies/messages);
-    add('share','Samtalen',activity.replies,activity.replies===1?'direkt svar':'direkta svar',share+' % av alla egna inlägg.',share);
-  }
-  if (reactions > 0) add('reactions','Reaktioner i chatten',reactions,reactions===1?'reaktion':'reaktioner','På de egna inläggen vid mätningen.');
-  if (activity?.longestStreak > 1) add('streak','Längsta sviten',activity.longestStreak,'dagar i rad','Med minst ett eget inlägg varje dag.');
-  if (voice?.minutes > 0 && scenes.length < 5) {
-    add('voice','I röstchatten',voice.minutes,voice.minutes===1?'minut':'minuter','Uppmätt rösttid sedan 23 november 2026.');
-  }
-  return [openingScene(stats), ...scenes].map((scene,i)=>({
-    ...scene, start:statsCut(i), frames:statsCut(i+1)-statsCut(i)
-  }));
-}
-
 export function buildScenes(stats) {
-  if (stats.format === 'stats') return buildStatScenes(stats);
+  if (stats.format === 'stats') return workshopScenes(stats,fps);
   const scenes = [openingScene(stats)];
   const add = (title,value,detail='',source='',kind='stat') => scenes.push({title,value,detail,source,kind});
   const stories = stats.stories || [];

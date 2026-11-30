@@ -1,3 +1,4 @@
+import {workshopFrame} from './workshop-stats';
 // Drop-in motionFrame replacement. Compatible with existing SVG and Canvas renderers.
 import { fps } from "./design";
 import { hand, profileAvatar } from "./brand";
@@ -419,6 +420,7 @@ function render(stats, scenes, i, local) {
   return e;
 }
 export function motionFrame(stats, scenes, frame) {
+  if (stats.format === 'stats') return workshopFrame(stats,scenes,frame,fps);
   if (!scenes.length) return [];
   const i = Math.max(
       0,

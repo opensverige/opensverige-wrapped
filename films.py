@@ -1,3 +1,4 @@
+from datetime import date
 """Private, per-member MP4 exports. Only metadata lives in the history database."""
 import base64
 import hashlib
@@ -95,8 +96,21 @@ def stats_input(stats):
     voice = counts(stats.get("voice") or {}, ("minutes",))
     months = {key: n for key, n in (stats.get("months") or {}).items()
               if re.fullmatch(r"2026-(?:0[1-9]|1[0-2])", key) and type(n) is int and n >= 0}
+    extra = counts(stats, ("count", "uses"))
+    for field in ("channels", "emoji"):
+        if isinstance(stats.get(field), str):
+            extra[field] = stats[field]
+    peak = stats.get("peak") or {}
+    if isinstance(peak, dict) and isinstance(peak.get("date"), str):
+        try:
+            day = date.fromisoformat(peak["date"])
+        except ValueError:
+            pass
+        else:
+            if day.year == 2026 and "count" in counts(peak, ("count",)):
+                extra["peak"] = {"date": day.isoformat(), "count": peak["count"]}
     return dict(name=stats["name"], avatar=stats.get("avatar"), format="stats",
-                activity=activity, months=months, voice=voice, **totals)
+                activity=activity, months=months, voice=voice, **extra, **totals)
 
 
 def saved(db, uid, channels):
