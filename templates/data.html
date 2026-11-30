@@ -229,10 +229,6 @@ button.onclick = async () => {
       ['Flest inlägg på en dag', leaders([...days])],
       ['Veckodag med flest inlägg', leaders([...weekdayCounts])]
     ];
-    for (const phrase of ['god morgon', 'bygg skiten']) {
-      rows.push(['Antal ”' + phrase + '” i dina inlägg',
-        {{ content_access|tojson }} === true ? (phrases.get(phrase) || 0) : 'Kunde inte verifiera textåtkomst']);
-    }
     metrics.replaceChildren();
     for(const [label,value] of rows){
       const card=document.createElement('article'), title=document.createElement('small'), number=document.createElement('strong');
@@ -434,8 +430,6 @@ document.querySelector('#voice').onclick = async function () {
       streamSeconds:sum('stream_seconds'),visits:sum('visits'),channels};
     voiceReady=true;
     document.querySelector('#voice-total').textContent = duration(sum('voice_seconds'));
-    document.querySelector('#stream-total').textContent = duration(sum('stream_seconds'));
-    document.querySelector('#visit-total').textContent = sum('visits');
     document.querySelector('#voice-results').hidden = yearView;
     status.textContent = '';
     const byId = new Map(channels.map(channel => [channel.channel_id, channel]));
