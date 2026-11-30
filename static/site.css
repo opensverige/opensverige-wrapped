@@ -193,4 +193,4 @@ body {background:#fbf7ef}
 }
 :is(#production-film,.wrapped-players) [data-player="editorial"] .premiere-cover {background:transparent}
 
-.wrapped-players article[hidden]{display:none}
+:is(#production-film,.wrapped-players) article[hidden]{display:none}
