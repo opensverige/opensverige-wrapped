@@ -150,7 +150,7 @@ async function openProductionFilm(id) {
       try { await produce(); return; }
       catch(error) {
         if(attempt>=2 || (error.status>=400 && error.status<500 && error.status!==429)) throw error;
-        yearProgress.textContent='Försöker igen om en stund …';
+        yearProgress.textContent='FÃ¶rsÃ¶ker igen om en stund â€¦';
         await new Promise(resolve=>setTimeout(resolve,5000 * (attempt+1)));
       }
     }

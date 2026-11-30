@@ -43,7 +43,7 @@
       </nav>
     </div>
     {% if players|length == 1 %}
-    <p>En film �terst�r. <a id="resume-production" href="/mitt-ar?manus={{ latest.run_id }}">Forts�tt skapa {{ 'Din �rsber�ttelse' if 'stats' in players else 'Ditt �r i siffror' }}</a></p>
+    <p>En film återstår. <a id="resume-production" href="/mitt-ar?manus={{ latest.run_id }}">Fortsätt skapa {{ 'Din årsberättelse' if 'stats' in players else 'Ditt år i siffror' }}</a></p>
     {% endif %}
     <div class="premiere-program">
       <div><h2>{{ 'Din film i två format' if players|length > 1 else 'Din film' }}</h2><p>Se din Wrapped direkt här eller ladda ner den för att dela.</p></div>

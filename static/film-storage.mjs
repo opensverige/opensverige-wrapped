@@ -6,7 +6,7 @@ export async function saveFilm(file, runId, csrf, format = 'editorial') {
     const response = await fetch(base + action, {
       method:'POST', body:new URLSearchParams({csrf, format, size:String(file.size)})
     });
-    if (response.status === 401) throw new Error('Logga in igen för att spara filmen.');
+    if (response.status === 401) throw Object.assign(new Error('Logga in igen för att spara filmen.'),{status:401});
     if (!response.ok) throw new Error('Filmen kunde inte sparas.');
     return response.json();
   };
