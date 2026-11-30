@@ -103,7 +103,8 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Fam
 .recovery-art i { width:13%; height:44%; transform:skew(-9deg); background:#f4dc49; }
 @media(max-width:640px) { .recovery { grid-template-columns:1fr; } .recovery-art { grid-area:auto; width:6rem; } .recovery-copy { grid-area:auto; } }
 
-.wrapped-players:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.wrapped-players h2{margin:0 0 .5rem}
+.wrapped-players:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,21rem));gap:16px;justify-content:center}
+.wrapped-players article{position:relative;min-width:0}
+.wrapped-players h2{position:absolute;z-index:1;top:.75rem;left:.75rem;max-width:calc(100% - 1.5rem);margin:0;padding:.35rem .75rem;border-radius:99px;background:#171717;color:#f4dc49;font-size:1rem;line-height:1.35;pointer-events:none}
 .wrapped-players video{display:block;width:100%;aspect-ratio:4/5;background:#161616;border-radius:12px}
-@media(max-width:640px){ .wrapped-players:not([hidden]){grid-template-columns:1fr}}
+@media(max-width:640px){ .wrapped-players:not([hidden]){grid-template-columns:minmax(0,19rem)}}
