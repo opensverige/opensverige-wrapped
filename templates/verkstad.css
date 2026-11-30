@@ -52,5 +52,6 @@ body { --pine: #151515; --rust: #b72c07; --acid: #ffd60a; background: #fbfaf7; c
 @media (max-width: 540px) {
   .poster .shell { padding-inline: 1rem; }
   .poster .home { padding-bottom: 2.5rem; }
-  .poster-hand { width: 70%; opacity: .58; }
+  .poster-hand { width: 54%; right: -8%; opacity: .65; mask-image: linear-gradient(to right,transparent,#000 80%); }
+  .poster-copy .page-title { position:relative; max-width:86%; }
 }

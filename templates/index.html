@@ -16,7 +16,7 @@
   <section class="recovery" aria-labelledby="recovery-title">
     <div class="recovery-art" aria-hidden="true"><i></i><i></i></div>
     <div class="recovery-copy">
-      <h1 id="recovery-title">{{ 'Logga in igen.' if login_problem else 'Något gick fel.' }}</h1>
+      <h1 class="page-title" id="recovery-title">{% if login_problem %}Logga in <em>igen.</em>{% else %}Något gick <em>fel.</em>{% endif %}</h1>
       <p>{{ problem }}</p>
       <div class="feature-actions">
         {% if login_problem %}<a class="primary-action" href="/login">Logga in med Discord <span aria-hidden="true">↗</span></a>
@@ -26,7 +26,7 @@
     </div>
   </section>
 {% elif result is defined %}
-  <h1>{{ 'Exempelåret' if demo else 'Ditt år' }}.</h1>
+  <h1 class="page-title">{{ 'Exempel' if demo else 'Ditt' }}{{ '' if demo else ' ' }}<em>{{ 'året.' if demo else 'år.' }}</em></h1>
   {% if demo %}<p>Demo med påhittade siffror.</p>{% include "share.html" %}{% endif %}
   {% for number,label in result %}<section class="home-stat"><strong>{{ number }}</strong><div>{{ label }}</div></section>
   {% else %}<p>Vi hittade inga egna inlägg i den läsbara historiken för #general och #bygg-skiten under 2026.</p>{% endfor %}
