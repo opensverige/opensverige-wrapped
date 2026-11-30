@@ -100,3 +100,11 @@ body { --pine: #151515; --rust: #b72c07; --acid: #ffd60a; background: #fbfaf7; c
   .premiere-poster { min-height:clamp(21rem,31vw,26rem);padding-block:2.3rem; }
   .premiere-poster .page-title { font-size:clamp(3.5rem,7.5vw,7rem); }
 }
+
+#mina-filmer .film-download {
+  position:absolute; top:.5rem; right:.5rem; z-index:3;
+  display:grid; place-items:center; width:44px; height:44px;
+  border-radius:50%; background:#171717; color:#ffe48a;
+}
+#mina-filmer .film-download:hover { background:#392019; color:white; }
+#mina-filmer article h2 { top:.85rem; right:3.7rem; max-width:calc(100% - 4.25rem); }
