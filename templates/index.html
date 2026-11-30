@@ -55,8 +55,6 @@
       else film.addEventListener('loadedmetadata', showCover, {once: true});
       }
     </script>
-  <a class="secondary-action" href="/filmer#valj-dataversion">Generera en ny film</a>
-  <a class="secondary-action" href="/filmer">Alla mina filmer ({{ saved_films|length }})</a>
 {% else %}
   <section class="poster-story" aria-labelledby="poster-title">
     <img class="poster-hand" src="{{ url_for('static',filename='wrapped-hand.png') }}" width="1024" height="1024" alt="">

@@ -41,8 +41,11 @@ body { --pine: #151515; --rust: #b72c07; --acid: #ffd60a; background: #fbfaf7; c
 .poster-copy p { margin: 0 0 .85em; font-size: clamp(.85rem,2.55cqw,1.8rem); letter-spacing: .2em; text-transform: uppercase; }
 .poster-copy h1 { margin: 0; font: 700 clamp(2rem,9.9cqw,7.1rem)/1.05 "Familjen Grotesk",sans-serif; letter-spacing: -.065em; color: #151515; }
 .poster-copy em { display: block; color: #983d1a; font: italic 1.08em/1.1 "Instrument Serif",serif; letter-spacing: -.055em; }
-.poster .primary-action { margin-top: clamp(2rem,6.5cqw,4.7rem); background: #151515; color: var(--poster-yellow); border-radius: 99px; gap: .35em; }
-.poster .primary-action:hover { background: #392019; }
+.poster .primary-action { margin-top: clamp(2rem,6.5cqw,4.7rem); }
+.home .wrapped-players .primary-action { margin-top: .85rem; }
+.poster .primary-action, .home .wrapped-players .primary-action { background: #151515; color: var(--poster-yellow, #ffd60a); border-radius: 99px; gap: .35em; }
+.home .wrapped-players .primary-action span { color: inherit; }
+.poster .primary-action:hover, .home .wrapped-players .primary-action:hover { background: #392019; }
 @media (max-width: 540px) {
   .poster .shell { padding-inline: 1rem; }
   .poster .home { padding-bottom: 2.5rem; }
