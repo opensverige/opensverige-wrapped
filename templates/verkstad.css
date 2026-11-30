@@ -62,7 +62,7 @@ body { --pine: #151515; --rust: #b72c07; --acid: #ffd60a; background: #fbfaf7; c
   flex-direction: column;
   justify-content: center;
 }
-.premiere-poster .page-title em { display: block; }
+.premiere-poster .page-title em { white-space: nowrap; }
 .premiere-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: clamp(1.5rem, 4vw, 3rem); }
 .premiere-actions .primary-action { margin-top: 0; }
 .premiere-actions .primary-action span { color: inherit; }
