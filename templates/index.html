@@ -42,6 +42,9 @@
         <a class="primary-action premiere-data" href="/data">Ditt Ã¥r i siffror â†—</a>
       </nav>
     </div>
+    {% if players|length == 1 %}
+    <p>En film återstår. <a id="resume-production" href="/mitt-ar?manus={{ latest.run_id }}">Fortsätt skapa {{ 'Din årsberättelse' if 'stats' in players else 'Ditt år i siffror' }}</a></p>
+    {% endif %}
     <div class="premiere-program">
       <div><h2>{{ 'Din film i tvÃ¥ format' if players|length > 1 else 'Din film' }}</h2><p>Se din Wrapped direkt hÃ¤r eller ladda ner den fÃ¶r att dela.</p></div>
       <div><strong>Din historia, i filmformat</strong><p>HÃ¶jdpunkter, insikter och lite nostalgi.</p></div>
@@ -53,6 +56,8 @@
   </section>
     <script>
       const premiere = document.querySelector('#mina-filmer');
+      const resume = document.querySelector('#resume-production');
+      if (resume) location.replace(resume.href);
       function playFilm(card) {
         const video = card.querySelector('video');
         card.classList.add('playing');

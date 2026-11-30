@@ -145,9 +145,19 @@ async function openProductionFilm(id) {
     yearProgress.textContent='Spela upp dina filmer hÃ¤r nedanfÃ¶r.';
     panel.hidden=false;
   }
+  async function completePair() {
+    for(let attempt=0;;attempt++) {
+      try { await produce(); return; }
+      catch(error) {
+        if(attempt>=2 || (error.status>=400 && error.status<500 && error.status!==429)) throw error;
+        yearProgress.textContent='Försöker igen om en stund …';
+        await new Promise(resolve=>setTimeout(resolve,5000 * (attempt+1)));
+      }
+    }
+  }
   try {
-    if(navigator.locks) await navigator.locks.request('wrapped-filmer-'+id,produce);
-    else await produce();
+    if(navigator.locks) await navigator.locks.request('wrapped-filmer-'+id,completePair);
+    else await completePair();
   } catch(error) {
     yearProgress.textContent=error.message;
     const retry=document.querySelector('#retry-story');
