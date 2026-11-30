@@ -13,15 +13,22 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px so
 <section class="member-panel" {% if not test_view %}hidden{% endif %}><h2>Mina dataversioner</h2><p id="story-status" role="status"></p>{% if not year_view %}<button id="retry-story" hidden>Försök igen</button>{% endif %}<div id="wrapped-runs"></div>
 {% if test_view %}<details><summary>Visa aktuella AI-prompter</summary>{% for name,prompt in prompts %}<h3>{{ name }}</h3><pre class="wrapped-input">{{ prompt }}</pre>{% endfor %}</details>{% endif %}</section>
 {% if not year_view %}
+{% macro profile_icon(name) %}
+<svg class="profile-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#metric-{{ name }}"></use></svg>
+{% endmacro %}
 <section class="discord-profile" aria-labelledby="profile-heading">
   <h2 class="page-title" id="profile-heading">Din Discord-<em>profil.</em></h2>
   <div class="profile-grid">
     <div class="profile-identity">
       <img src="{{ profile_avatar }}" alt="" width="112" height="112" loading="lazy">
-      <div><strong>{{ rows['Visningsnamn'] }}</strong><p>@{{ rows['Användarnamn'] }}</p><small>OpenSverige-medlem</small></div>
+      <div><strong>{{ rows['Visningsnamn'] }}</strong><p>@{{ rows['Användarnamn'] }}</p><div class="profile-badges">
+        <small>{{ profile_icon('person') }} OpenSverige-medlem</small>
+        {% set count = rows['Tilldelade roller'] %}
+        <small>{{ profile_icon('layers') }} {{ count }} {{ 'roll' if count == 1 else 'roller' }}</small>
+      </div></div>
     </div>
-    {% for label in ['Användarnamn','Discord-ID','Servernamn på medlemmen','Gick med i OpenSverige','Tilldelade roller','Boostar sedan'] %}
-    <dl class="profile-fact"><dt>{{ label }}</dt><dd>{{ rows[label] }}</dd></dl>
+    {% for label,icon in [('Användarnamn','person'),('Discord-ID','id-card'),('Servernamn på medlemmen','tag'),('Gick med i OpenSverige','days'),('Boostar sedan','spark')] %}
+    <dl class="profile-fact"><dt>{{ profile_icon(icon) }} {{ label }}</dt><dd>{{ rows[label] }}</dd></dl>
     {% endfor %}
   </div>
 </section>
