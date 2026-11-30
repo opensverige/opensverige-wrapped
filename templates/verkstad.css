@@ -97,7 +97,8 @@ body { --pine: #151515; --rust: #b72c07; --acid: #ffd60a; background: #fbfaf7; c
 .welcome-poster,.premiere-poster {width:100%;margin:0 0 1rem;background-color:var(--workshop-yellow)}
 .welcome-poster {padding:clamp(1.5rem,5vw,5rem);background:var(--workshop-yellow)}
 .welcome-poster .poster-hand {height:98%;right:0;opacity:1}
-.poster-copy .welcome-greeting { font-family: inherit; font-size: 1rem; line-height: 1.4; letter-spacing: normal; text-transform: none; overflow-wrap: anywhere; }
+.welcome-greeting img { border-radius: 50%; object-fit: cover; flex: none; }
+.poster-copy .welcome-greeting { display: flex; align-items: center; gap: .6rem; font-family: inherit; font-size: 1rem; line-height: 1.4; letter-spacing: normal; text-transform: none; overflow-wrap: anywhere; }
 .welcome-poster .poster-copy {max-width:64%}
 .welcome-poster .welcome-intro {font:1.1rem/1.45 "Familjen Grotesk",sans-serif;letter-spacing:normal;text-transform:none;margin:1rem 0 0;max-width:34ch}
 .welcome-steps {display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem}

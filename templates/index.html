@@ -75,7 +75,7 @@
   <section class="poster welcome-poster" aria-labelledby="poster-title">
     <img class="poster-hand" src="{{ url_for('static',filename='wrapped-hand.png') }}" width="1024" height="1024" alt="">
     <div class="poster-copy">
-      {% if member %}<p class="welcome-greeting">Välkommen, <strong>{{ member }}</strong></p>{% else %}<p class="welcome-kicker">Ditt år. Din berättelse.</p>{% endif %}
+      {% if member %}<p class="welcome-greeting"><img src="{{ profile_avatar }}" width="36" height="36" alt=""><span>Välkommen, <strong>{{ member }}</strong></span></p>{% else %}<p class="welcome-kicker">Ditt år. Din berättelse.</p>{% endif %}
       <h1 class="page-title" id="poster-title">Du skrev historien.<em>Vi gjorde filmen.</em></h1>
       <p class="welcome-intro">Dina byggen, samtal och sidospår på Discord blir en personlig årsfilm.</p>
       <a class="primary-action" href="{{ (('/mitt-ar?manus=' ~ latest_snapshot.id) if latest_snapshot else '/mitt-ar') if member else '/login' }}">Avslöja mitt 2026 <span aria-hidden="true">→</span></a>

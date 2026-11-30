@@ -97,6 +97,7 @@ def home():
     players = {film["format"]: film for film in reversed(saved_films)
                if film["run_id"] == saved_films[0]["run_id"]}
     return render_template("index.html", csrf=form_token() if user else None, member=member,
+                           profile_avatar=discord_avatar(member_record, GUILD) if user else None,
                            saved_films=saved_films, players=players, latest_snapshot=latest_snapshot, has_wrapped=bool(saved_films or latest_snapshot))
 
 
