@@ -129,6 +129,7 @@
 <p>Vi går igenom ditt år i OpenSverige för att skapa din personliga årsfilm.</p>
 <div class="production-monitor"><small id="stage-name">Samlar in ditt år</small>
 <strong id="sync-count">Läser kanaler …</strong>
+<div id="sync-message-count" hidden></div>
 <progress id="sync-bar" aria-label="Produktionssteg"></progress>
 <p id="year-progress" role="status">Utforskar din Discord-historik …</p></div>
 <button id="retry-data" hidden>Försök hämta data igen</button><button id="retry-story" type="button" hidden>Fortsätt analysen →</button>
@@ -153,6 +154,7 @@
 </section>
 <script>
 function productionStage(index, count, total, label) {
+  document.querySelector('#sync-message-count').hidden=true;
   const items=document.querySelectorAll('.production-stages li');
   items.forEach((item,i)=>{
     item.toggleAttribute('data-active',i===index);
@@ -170,6 +172,11 @@ function updateDiscoveries(done,total,data,complete) {
     bar.max=total || 1;
     bar.value=total ? done : Number(complete);
     document.querySelector('#sync-count').textContent=done+' / '+total+' kanaler';
+    const counter=document.querySelector('#sync-message-count');
+    if(Number.isFinite(data.messages)){
+      counter.textContent=data.messages.toLocaleString('sv-SE')+' av dina meddelanden hittade';
+      counter.hidden=false;
+    }
   }
   if (yearView) document.querySelector('#sync-label').textContent=complete?'Discord-synk klar':'Preliminärt';
   const wait=document.querySelector('#sync-wait');
