@@ -394,7 +394,7 @@ button.onclick = async () => {
       }
       if (!snapshot.more && (!yearView || finished === channelCount)) break;
       if (snapshot.more) showScanStatus('Läser sparad statistik', 'Hämtar dina resultat från databasen …');
-      else showScanStatus('Synkar i bakgrunden', finished+' av '+channelCount+' kanaler klara. Du kan stänga sidan.');
+      else showScanStatus('Synkar i bakgrunden', finished+' av '+channelCount+' kanaler klara · '+Object.values(totals).reduce((sum,n)=>sum+n,0).toLocaleString('sv-SE')+' av dina inlägg hittade hittills. Du kan stänga sidan.');
       if (!snapshot.more) await new Promise(resolve => setTimeout(resolve,4000));
     }
     renderMetrics();

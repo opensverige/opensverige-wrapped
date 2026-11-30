@@ -345,7 +345,21 @@ def data():
     year_view = request.path in ('/mitt-ar', '/year')
     analysis_state = None
     with history.connect() as db:
-        has_wrapped = bool(films.snapshots(db, profile['id'], channels) or films.saved(db, profile['id'], channels))
+        saved_films = films.saved(db, profile["id"], channels)
+        if year_view and saved_films and request.args.get("ny") != "1":
+            run_id = request.args.get("manus") or request.args.get("korning") or saved_films[0]["run_id"]
+            run_films = [film for film in saved_films if run_id and film["run_id"] == run_id]
+            players = {film["format"]: film for film in reversed(run_films)}
+            if "stats" in players and "editorial" in players:
+                snapshot = db.execute("""select (result->'stats') - 'conversation' from public.osw_generated_results
+                    where member_id=%s and kind=%s and cache_key=%s and result->>'done'='true'""",
+                    (profile["id"], STORY, run_id)).fetchone()
+                if snapshot:
+                    return render_template("index.html", member=member.get("nick") or rows["Visningsnamn"],
+                                           profile_avatar=discord_avatar(member, GUILD), csrf=form_token(),
+                                           saved_films=run_films, players=players, film_stats=snapshot[0] or {},
+                                           has_wrapped=True)
+        has_wrapped = bool(saved_films or films.snapshots(db, profile["id"], channels))
         if year_view and not request.args.get("manus"):
             uid = profile["id"]
             key = request.args.get("korning")
