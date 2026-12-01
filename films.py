@@ -161,7 +161,7 @@ def premiere_dm(uid, run_id, choice=None):
                                     json={"recipient_id":uid}, timeout=5)
             channel.raise_for_status()
             message = requests.post(f"{api}/channels/{channel.json()['id']}/messages", headers=auth,
-                json={"content":"🦞 Dina filmer är klara! Se ditt år i OpenSverige: https://opensverige-wrapped.vercel.app/",
+                json={"content":"🦞 Dina filmer är klara! Se ditt år i OpenSverige: https://wrapped.opensverige.se/",
                       "allowed_mentions":{"parse":[]}, "enforce_nonce":True,
                       "nonce":hashlib.sha256(f"{uid}:{key}".encode()).hexdigest()[:24]}, timeout=5)
             message.raise_for_status()

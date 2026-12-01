@@ -14,7 +14,7 @@ import base64
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
-from urllib.parse import urlencode
+from urllib.parse import urlsplit, urlencode
 
 import requests
 from flask import Flask, abort, redirect, render_template, request
@@ -141,6 +141,10 @@ def saved_script(run_id):
 
 @app.route("/login")
 def login():
+    # Keep the PKCE cookie on the host that Supabase returns the user to.
+    callback = urlsplit(CALLBACK)
+    if request.host in {"wrapped.opensverige.se", "opensverige-wrapped.vercel.app"} and request.host != callback.netloc:
+        return redirect(callback._replace(path="/login", query="", fragment="").geturl())
     verifier = secrets.token_urlsafe(48)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
     response = redirect(SUPABASE + "/authorize?" + urlencode(dict(
