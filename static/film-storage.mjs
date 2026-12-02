@@ -12,7 +12,7 @@ export async function saveFilm(file, runId, csrf, format = 'editorial') {
   };
   const ticket = await post('upload');
   const playback = '/filmer/' + runId + '/' + digest;
-  if (ticket.saved) return playback;
+  if (ticket.saved) return {playback, share:ticket.share};
   // Confirm even on a lost upload response. A previous attempt may already
   // have written the same immutable file.
   try {
@@ -22,6 +22,6 @@ export async function saveFilm(file, runId, csrf, format = 'editorial') {
       body:file
     });
   } catch { /* The server checks the uploaded file independently. */ }
-  await post('confirm');
-  return playback;
+  const result = await post('confirm');
+  return {playback, share:result.share};
 }

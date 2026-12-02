@@ -122,9 +122,10 @@ def saved_script(run_id):
         if not row or not set(row[0]["channels"]) <= channels.keys():
             abort(404)
         if request.args.get("view") == "production":
-            existing = db.execute("""select coalesce(result->>'format','editorial'),cache_key
+            existing = db.execute("""select coalesce(result->>'format','editorial'),cache_key,result->>'name'
                 from public.osw_generated_results where member_id=%s and kind=%s
                 and split_part(cache_key,'/',1)=%s order by saved_at,cache_key""",(uid,films.FILM,str(run_id))).fetchall()
+            shares = {fmt: films.numbered_url(db,uid,key,name,fmt) for fmt,key,name in existing}
     run,version = row
     stats = {k:v for k,v in run["stats"].items() if k not in ("gollum", "theme", "conversation")}
     stats.setdefault("avatar", discord_avatar(member,GUILD))
@@ -133,8 +134,8 @@ def saved_script(run_id):
     else:
         payload = dict(run=dict(stats=stats, stories=run["stories"]), channels=channels)
     if request.args.get("view") == "production":
-        playback = {fmt: '/filmer/' + key for fmt, key in existing}
-        return dict(payload, saved_formats=list(playback), playback=playback)
+        playback = {fmt: '/filmer/' + key for fmt, key, name in existing}
+        return dict(payload, saved_formats=list(playback), playback=playback, shares=shares)
     return render_template("saved-script.html", version=version, run_id=str(run_id), payload=payload,
                            format_label=films.FORMATS[selected_format], has_wrapped=True, member=member, csrf=form_token())
 

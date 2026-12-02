@@ -92,6 +92,25 @@ def public_base(name, fmt):
     return "https://wrapped.opensverige.se/" + quote(nick, safe="") + "/" + PUBLIC_TYPES[fmt]
 
 
+def numbered_url(db, uid, key, name, fmt):
+    base = public_base(name, fmt)
+    namespace = base.rsplit("/", 2)[1].lower()
+    kind = "film-link-" + fmt
+    def existing():
+        return db.execute("""select cache_key from public.osw_generated_results
+            where member_id=%s and kind=%s and result->>'owner'=%s and result->>'film'=%s""",
+            (namespace, kind, uid, key)).fetchone()
+    row = existing()
+    if not row:
+        db.execute("select pg_advisory_xact_lock(hashtextextended(%s,0))", (kind + ":" + namespace,))
+        row = existing()
+        if not row:
+            row = db.execute("""select coalesce(max(cache_key::bigint),0)+1 from public.osw_generated_results
+                where member_id=%s and kind=%s""", (namespace, kind)).fetchone()
+            history.save_generated(db, namespace, kind, str(row[0]), {"owner":uid,"film":key})
+    return base + "-" + str(row[0])
+
+
 def film_format(value):
     if value not in FORMATS:
         abort(400, "Okänt filmformat.")
@@ -132,7 +151,7 @@ def saved(db, uid, channels):
         from public.osw_generated_results f left join runs r on r.cache_key=split_part(f.cache_key,'/',1)
         where f.member_id=%s and f.kind=%s order by f.saved_at desc,f.cache_key""", (uid, STORY, uid, FILM))
     return [dict(key=key, date=when.astimezone(ZoneInfo("Europe/Stockholm")), name=data["name"],
-                 share=short_film_url(key),
+                 share=numbered_url(db, uid, key, data["name"], data.get("format","editorial")),
                  run_id=run_id, version=version, format=data.get("format","editorial"), format_label=FORMATS[data.get("format", "editorial")])
             for key,data,when,run_id,version,source_channels in rows
             if set(data["channels"]) <= channels.keys() and set(source_channels or []) <= channels.keys()]
@@ -220,8 +239,11 @@ def install(app, member_for_request, readable_channels):
             run = history.get_generated(db, uid, STORY, str(run_id))
             if not run or not run["done"] or not set(run["channels"]) <= channels.keys():
                 abort(404)
-            if history.get_generated(db, uid, FILM, key):
+            stored = history.get_generated(db, uid, FILM, key)
+            if stored and not stored.get("name"):
                 return {"saved": True}
+            if stored:
+                return {"saved": True, "share": numbered_url(db, uid, key, stored["name"], stored.get("format","editorial"))}
         if action == "upload":
             require_private_store(headers()["Authorization"])
             return {"url": signed_link(path, "put", size=size)}
@@ -242,8 +264,19 @@ def install(app, member_for_request, readable_channels):
         with history.connect() as db:
             history.save_generated(db, uid, FILM, key, dict(url=url, name=run["stats"]["name"],
                                    channels=run["channels"], format=selected_format))
+            share = numbered_url(db, uid, key, run["stats"]["name"], selected_format)
         premiere_dm(uid, run_id)
-        return {"saved": True}
+        return {"saved": True, "share":share}
+
+    @app.get("/<nick>/siffror-<int:number>", defaults={"fmt":"stats"})
+    @app.get("/<nick>/arsberattelse-<int:number>", defaults={"fmt":"editorial"})
+    def numbered_film(nick, number, fmt):
+        with history.connect() as db:
+            alias = history.get_generated(db, quote(nick,safe="").lower(), "film-link-"+fmt, str(number))
+            film = history.get_generated(db, alias["owner"], FILM, alias["film"]) if alias else None
+        if not film or film.get("format","editorial") != fmt:
+            abort(404)
+        return serve_public_film(alias["owner"], alias["film"], film["name"], film["url"], fmt)
 
     @app.get("/f/<code>")
     def short_public_film(code):
@@ -257,6 +290,9 @@ def install(app, member_for_request, readable_channels):
         if len(rows) != 1:
             abort(404)
         uid, key, name, url, fmt = rows[0]
+        if request.args.get("media") != "1":
+            with history.connect() as db:
+                return redirect(numbered_url(db, uid, key, name, fmt))
         return serve_public_film(uid, key, name, url, fmt)
 
     @app.get("/<nick>/siffror", defaults={"fmt": "stats"})
