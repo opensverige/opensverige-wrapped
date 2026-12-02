@@ -3,29 +3,9 @@ import {chooseMotion} from './workshop-gesture';
 import {workshopScenes} from './workshop-stats';
 import {validPlan,defaultPlan} from './motion-plan';
 export const fps = 20;
-const statsCut = index => Math.round(index * 8 * 60 / 122 * fps);
-// The mastered excerpt spans the opening and five figures, ending in a two-second fade.
-const statsMusicFrames = statsCut(6);
 export const soundtrack = format => format === 'stats'
   ? '/static/workshop-stats.m4a'
   : '/static/workshop-story.m4a';
-const soundtrackFrames = 120 * fps;
-export function musicSections(frames, format) {
-  if (format === 'stats') return [{start:0, from:0, frames}];
-  const end = soundtrackFrames;
-  const coda=Math.min(7*fps,Math.floor(end/3)), body=end-coda;
-  if(frames===end) return [{start:0,from:0,frames}];
-  const tail=Math.min(coda,frames), first=Math.min(body,frames-tail);
-  const sections=first ? [{start:0,from:0,frames:first}] : [];
-  let start=first;
-  while(frames-start>end) {
-    sections.push({start,from:0,frames:body});
-    start+=body;
-  }
-  const remaining=frames-start;
-  sections.push({start,from:end-remaining,frames:remaining});
-  return sections;
-}
 const labels = {
   project:'Från verkstaden', detour:'Årets sidospår', quote:'Årets replik',
   help:'En hjälpande hand', milestone:'Ett ögonblick att minnas', change:'När året tog en vändning',

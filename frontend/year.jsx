@@ -2,17 +2,15 @@ import {filmSize} from './workshop-story';
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {Player} from '@remotion/player';
-import {Html5Audio, Sequence, useCurrentFrame} from 'remotion';
+import {Html5Audio, useCurrentFrame} from 'remotion';
 
 import {motionFrame} from './motion-v3';
 import {saveFilm} from './film-storage';
 import {paint as paintPoster} from './poster';
-import {fps,buildScenes,totalFrames,soundtrack,musicSections} from './design';
+import {fps,buildScenes,totalFrames,soundtrack} from './design';
 function YearCard({stats,scenes}) {
   const frame=useCurrentFrame();
-  return <>{musicSections(totalFrames(scenes),stats.format).map(part=><Sequence key={part.start} from={part.start} durationInFrames={part.frames} layout="none">
-    <Html5Audio src={soundtrack(stats.format)} trimBefore={part.from}/>
-  </Sequence>)}<svg viewBox={'0 0 '+filmSize(stats.format).join(' ')} width="100%" height="100%" xmlSpace="preserve" role="img" aria-label={stats.name+' · Wrapped 2026'}>
+  return <><Html5Audio src={soundtrack(stats.format)}/><svg viewBox={'0 0 '+filmSize(stats.format).join(' ')} width="100%" height="100%" xmlSpace="preserve" role="img" aria-label={stats.name+' · Wrapped 2026'}>
     <defs><clipPath id="wrapped-film-cell"><rect width="1280" height="720"/></clipPath><clipPath id="wrapped-avatar-circle" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>
     {motionFrame(stats,scenes,frame).map(({elements,scale,x=0,y,opacity,radius,cropCell},layer)=><React.Fragment key={layer}>
       {radius!==null && <defs><clipPath id="year-iris"><circle cx="660" cy="530" r={radius}/></clipPath></defs>}
