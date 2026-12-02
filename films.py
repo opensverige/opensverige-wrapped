@@ -82,6 +82,11 @@ FORMATS = {"editorial": "Din årsberättelse", "stats": "Ditt år i siffror"}
 PUBLIC_TYPES = {"stats": "siffror", "editorial": "arsberattelse"}
 
 
+def short_film_url(key):
+    run, digest = key.split("/")
+    return "https://wrapped.opensverige.se/f/" + run[:8] + digest[:8]
+
+
 def public_base(name, fmt):
     nick = re.sub(r"[/\\?#%]+", "-", name).strip(" .") or "medlem"
     return "https://wrapped.opensverige.se/" + quote(nick, safe="") + "/" + PUBLIC_TYPES[fmt]
@@ -127,7 +132,7 @@ def saved(db, uid, channels):
         from public.osw_generated_results f left join runs r on r.cache_key=split_part(f.cache_key,'/',1)
         where f.member_id=%s and f.kind=%s order by f.saved_at desc,f.cache_key""", (uid, STORY, uid, FILM))
     return [dict(key=key, date=when.astimezone(ZoneInfo("Europe/Stockholm")), name=data["name"],
-                 share=public_base(data["name"], data.get("format","editorial")) + "?" + urlencode({"film":key}),
+                 share=short_film_url(key),
                  run_id=run_id, version=version, format=data.get("format","editorial"), format_label=FORMATS[data.get("format", "editorial")])
             for key,data,when,run_id,version,source_channels in rows
             if set(data["channels"]) <= channels.keys() and set(source_channels or []) <= channels.keys()]
@@ -240,6 +245,20 @@ def install(app, member_for_request, readable_channels):
         premiere_dm(uid, run_id)
         return {"saved": True}
 
+    @app.get("/f/<code>")
+    def short_public_film(code):
+        if not re.fullmatch("[a-f0-9]{16}", code):
+            abort(404)
+        with history.connect() as db:
+            rows = db.execute("""select member_id,cache_key,result->>'name',result->>'url',
+                coalesce(result->>'format','editorial') from public.osw_generated_results
+                where kind=%s and left(cache_key,8)=%s and left(split_part(cache_key,'/',2),8)=%s
+                limit 2""", (FILM,code[:8],code[8:])).fetchall()
+        if len(rows) != 1:
+            abort(404)
+        uid, key, name, url, fmt = rows[0]
+        return serve_public_film(uid, key, name, url, fmt)
+
     @app.get("/<nick>/siffror", defaults={"fmt": "stats"})
     @app.get("/<nick>/arsberattelse", defaults={"fmt": "editorial"})
     def public_film(nick, fmt):
@@ -258,6 +277,11 @@ def install(app, member_for_request, readable_channels):
         base = public_base(name, fmt)
         if base.split("/")[-2].lower() != quote(nick, safe="").lower():
             abort(404)
+        if request.args.get("film") and request.args.get("media") != "1":
+            return redirect(short_film_url(key))
+        return serve_public_film(uid, key, name, url, fmt)
+
+    def serve_public_film(uid, key, name, url, fmt):
         path = f"wrapped/2026/{uid}/{key}.mp4"
         if not private_location(url, path):
             abort(404)
@@ -266,7 +290,7 @@ def install(app, member_for_request, readable_channels):
             response.cache_control.no_store = True
             return response
         return render_template("public-film.html", name=name, title=FORMATS[fmt], fmt=fmt,
-                               media="?" + urlencode({"film":key,"media":1}))
+                               media=short_film_url(key) + "?media=1")
 
     @app.get("/filmer/<uuid:run_id>/<digest>")
     def play_film(run_id, digest):

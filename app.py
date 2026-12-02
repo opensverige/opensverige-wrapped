@@ -134,7 +134,7 @@ def saved_script(run_id):
         payload = dict(run=dict(stats=stats, stories=run["stories"]), channels=channels)
     if request.args.get("view") == "production":
         playback = {fmt: '/filmer/' + key for fmt, key in existing}
-        return dict(payload, saved_formats=list(playback), playback=playback, share_base=films.public_base(stats["name"],selected_format))
+        return dict(payload, saved_formats=list(playback), playback=playback)
     return render_template("saved-script.html", version=version, run_id=str(run_id), payload=payload,
                            format_label=films.FORMATS[selected_format], has_wrapped=True, member=member, csrf=form_token())
 

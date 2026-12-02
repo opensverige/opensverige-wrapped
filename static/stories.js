@@ -99,13 +99,12 @@ async function openProductionFilm(id) {
   if (new URLSearchParams(location.search).has('manus')) panel.nextElementSibling.hidden=true;
   history.replaceState(null,'','/mitt-ar?manus='+id);
   const {saveFilm}=await import('/static/film-storage.mjs');
-  function showFilm(format, url, shareBase) {
+  function showFilm(format, url) {
     const card=panel.querySelector('[data-player="'+format+'"]');
     const video=card.querySelector('video');
     const source = new URL(url, location.href);
-    const share=new URL(shareBase);
-    share.searchParams.set('film',source.pathname.slice('/filmer/'.length));
-    card.querySelector('.film-share').href=share.href;
+    const [run,digest]=source.pathname.split('/').slice(-2);
+    card.querySelector('.film-share').href='https://wrapped.opensverige.se/f/'+run.slice(0,8)+digest.slice(0,8);
     source.searchParams.set('download','1');
     card.querySelector('.film-download').href=source.href;
     const preview=url+'#t=0.15';
@@ -128,7 +127,7 @@ async function openProductionFilm(id) {
       if(!response.ok) throw Object.assign(new Error('Filmunderlaget kunde inte hämtas.'),{status:response.status});
       const payload=await response.json();
       if(payload.playback[format]) {
-        showFilm(format,payload.playback[format],payload.share_base);
+        showFilm(format,payload.playback[format]);
         continue;
       }
       const input=payload.stats ?? filmInput(payload.run,payload.channels);
@@ -144,7 +143,7 @@ async function openProductionFilm(id) {
         worker.postMessage({...input,format});
       });
       productionStage(index,100,100,'Sparar '+name);
-      showFilm(format,await saveFilm(file,id,csrf,format),payload.share_base);
+      showFilm(format,await saveFilm(file,id,csrf,format));
     }
     productionStage(5,100,100,'Båda filmerna är klara');
     yearProgress.textContent='Spela upp dina filmer här nedanför.';
