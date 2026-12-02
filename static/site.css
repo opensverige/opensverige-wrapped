@@ -163,17 +163,17 @@ body {background:#fbf7ef}
  :is(#production-film,.wrapped-players) {grid-template-columns:minmax(0,1fr)}
  :is(#production-film,.wrapped-players) [data-player="stats"] {width:100%;max-width:21.125rem;justify-self:center}
 }
-:is(#production-film,.wrapped-players) .film-download {
-  position:absolute; top:.5rem; right:.5rem; z-index:3;
-  display:grid; place-items:center; width:44px; height:44px;
-  border-radius:50%; background:#171717; color:#ffe48a;
-}
-:is(#production-film,.wrapped-players) .film-download:hover { background:#392019; color:white; }
+.film-actions {position:relative;grid-area:1/2;z-index:3}
+.film-actions summary {display:grid;place-items:center;cursor:pointer;width:44px;height:44px;border-radius:50%;background:#171717;color:#ffe48a;list-style:none}
+.film-actions summary::-webkit-details-marker {display:none}
+.film-actions div {position:absolute;right:0;top:100%;min-width:10rem;padding:.3rem;border:1px solid var(--rule);border-radius:.65rem;background:#fffaf0;box-shadow:0 4px 14px #0002}
+.film-actions div a {display:block;padding:.65rem;color:var(--ink);text-decoration:none}
+.film-actions div a:hover,.film-actions div a:focus-visible {background:#ffe48a}
 :is(#production-film,.wrapped-players) article h2 { top:.85rem; right:3.7rem; max-width:calc(100% - 4.25rem); }
 :is(#production-film,.wrapped-players) article {border:6px solid var(--workshop-panel);border-radius:16px;box-shadow:0 0 0 1px var(--rule);background:var(--workshop-panel)}
 :is(#production-film,.wrapped-players) article {border:1px solid var(--rule);padding:1rem;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.5rem}
 :is(#production-film,.wrapped-players) article h2 {position:static;grid-area:1/1;max-width:none;background:none;color:var(--ink);padding:0;font-size:clamp(1.1rem,2vw,1.55rem)}
-:is(#production-film,.wrapped-players) .film-download {position:static;grid-area:1/2}
+
 :is(#production-film,.wrapped-players) .film-summary {grid-area:2/1/3/-1;margin:0 0 .5rem}
 :is(#production-film,.wrapped-players) article video,:is(#production-film,.wrapped-players) .premiere-cover {grid-area:3/1/4/-1}
 :is(#production-film,.wrapped-players) .premiere-cover {position:relative;inset:auto}

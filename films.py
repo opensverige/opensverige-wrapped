@@ -7,11 +7,11 @@ import os
 import re
 import time
 from functools import lru_cache
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
 import requests
-from flask import abort, redirect, request
+from flask import abort, redirect, render_template, request
 
 from stories import KIND as STORY, VERSIONED_RUNS
 from worker import history
@@ -79,6 +79,14 @@ def signed_link(path, operation, url=None, size=None):
 FORMATS = {"editorial": "Din årsberättelse", "stats": "Ditt år i siffror"}
 
 
+PUBLIC_TYPES = {"stats": "siffror", "editorial": "arsberattelse"}
+
+
+def public_base(name, fmt):
+    nick = re.sub(r"[/\\?#%]+", "-", name).strip(" .") or "medlem"
+    return "https://wrapped.opensverige.se/" + quote(nick, safe="") + "/" + PUBLIC_TYPES[fmt]
+
+
 def film_format(value):
     if value not in FORMATS:
         abort(400, "Okänt filmformat.")
@@ -119,6 +127,7 @@ def saved(db, uid, channels):
         from public.osw_generated_results f left join runs r on r.cache_key=split_part(f.cache_key,'/',1)
         where f.member_id=%s and f.kind=%s order by f.saved_at desc,f.cache_key""", (uid, STORY, uid, FILM))
     return [dict(key=key, date=when.astimezone(ZoneInfo("Europe/Stockholm")), name=data["name"],
+                 share=public_base(data["name"], data.get("format","editorial")) + "?" + urlencode({"film":key}),
                  run_id=run_id, version=version, format=data.get("format","editorial"), format_label=FORMATS[data.get("format", "editorial")])
             for key,data,when,run_id,version,source_channels in rows
             if set(data["channels"]) <= channels.keys() and set(source_channels or []) <= channels.keys()]
@@ -230,6 +239,34 @@ def install(app, member_for_request, readable_channels):
                                    channels=run["channels"], format=selected_format))
         premiere_dm(uid, run_id)
         return {"saved": True}
+
+    @app.get("/<nick>/siffror", defaults={"fmt": "stats"})
+    @app.get("/<nick>/arsberattelse", defaults={"fmt": "editorial"})
+    def public_film(nick, fmt):
+        key = request.args.get("film")
+        if key is not None and not re.fullmatch(r"[a-f0-9-]{36}/[a-f0-9]{64}", key):
+            abort(404)
+        with history.connect() as db:
+            rows = db.execute("""select member_id,cache_key,result->>'name',result->>'url'
+                from public.osw_generated_results where kind=%s and coalesce(result->>'format','editorial')=%s
+                and ((%s::text is not null and cache_key=%s) or
+                     (%s::text is null and lower(result->>'name')=lower(%s)))
+                order by saved_at desc,cache_key desc""", (FILM,fmt,key,key,key,nick)).fetchall()
+        if not rows or len({row[0] for row in rows}) != 1:
+            abort(404)
+        uid, key, name, url = rows[0]
+        base = public_base(name, fmt)
+        if base.split("/")[-2].lower() != quote(nick, safe="").lower():
+            abort(404)
+        path = f"wrapped/2026/{uid}/{key}.mp4"
+        if not private_location(url, path):
+            abort(404)
+        if request.args.get("media") == "1":
+            response = redirect(signed_link(path, "get", url=url))
+            response.cache_control.no_store = True
+            return response
+        return render_template("public-film.html", name=name, title=FORMATS[fmt], fmt=fmt,
+                               media="?" + urlencode({"film":key,"media":1}))
 
     @app.get("/filmer/<uuid:run_id>/<digest>")
     def play_film(run_id, digest):

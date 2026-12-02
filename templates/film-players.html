@@ -6,7 +6,13 @@
   <h2>{{ title }}</h2>
   <video playsinline preload="metadata" aria-label="{{ title }}"{% if film %} src="/filmer/{{ film.key }}#t=0.15"{% endif %}></video>
   <button type="button" class="premiere-cover" aria-label="Spela {{ title }}"><i aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8a1 1 0 0 1 1.5-.86l12 7.2a1 1 0 0 1 0 1.72l-12 7.2A1 1 0 0 1 7 19.2Z"/></svg></i></button>
-  <a class="film-download" download {% if film %}href="/filmer/{{ film.key }}?download=1"{% endif %} aria-label="Ladda ned {{ title }} som MP4" title="Ladda ned {{ title }} som MP4"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+  <details class="film-actions">
+    <summary aria-label="Alternativ för {{ title }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></summary>
+    <div><a class="film-share" {% if film %}href="{{ film.share }}"{% endif %}>Dela länk</a>
+    <a class="film-download" download {% if film %}href="/filmer/{{ film.key }}?download=1"{% endif %}>Ladda ner MP4</a></div>
+  </details>
 </article>
 {% endif %}
 {% endfor %}
+
+<script defer src="/static/film-actions.js"></script>
